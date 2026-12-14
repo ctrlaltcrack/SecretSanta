@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}{{ group_title }} — Salem Fellowship Youth Secret Santa{% endblock %}
+
+{% block content %}
+<div id="organiser-app" data-token="{{ organiser_token }}">
+  <div class="portal-header-card">
+    <div>
+      <div class="privacy-highlight-pill">⚙️ Salem Fellowship Youth &bull; Organiser Hub</div>
+      <h1 id="org-title" style="margin: 4px 0 6px; font-size: 1.75rem;">{{ group_title }}</h1>
+      <div id="org-message" style="color: var(--text-secondary); font-size: 0.94rem; max-width: 640px;"></div>
+      <div class="meta-chips" id="org-meta-chips"></div>
+    </div>
+    <div class="portal-header-actions">
+      <div id="org-my-portal-wrap" style="width: 100%;"></div>
+      <button type="button" class="btn btn-outline btn-sm" onclick="OrganiserApp.openSettingsModal()">
+        ✏️ Edit Date, Budget &amp; Message
+      </button>
+    </div>
+  </div>
+
+  <div class="privacy-banner">
+    <span style="font-size: 1.35rem; flex-shrink: 0;">🔒</span>
+    <div>
+      <strong>Strict 1-to-1 Santa Wishlist Privacy Active:</strong>
+      Even as the group organiser, <strong>who drew whom</strong> and <strong>members' wish lists</strong> are completely hidden from this dashboard.
+      When Player <strong>A</strong> picks Player <strong>B</strong>, <strong>B's wish list is visible ONLY to A</strong> (and B themselves) — never to the rest of the group!
+    </div>
+  </div>
+
+  <div class="two-col-layout">
+    <!-- Left Column: Participant Magic Invite Links -->
+    <div class="card">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px;">
+        <div>
+          <div class="card-title">Member Private Invite Links</div>
+          <div class="card-subtitle" style="margin-bottom: 0;">
+            Tap <strong>Share</strong> on mobile or send each member their personal link via WhatsApp or Email.
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" onclick="OrganiserApp.redrawNames()">
+          🎲 Redraw All Names
+        </button>
+      </div>
+
+      <div id="org-draw-alert" style="display: none; background: var(--crimson-soft); color: var(--crimson); border: 1px solid rgba(200, 16, 46, 0.25); padding: 12px 16px; border-radius: 12px; font-weight: 600; font-size: 0.9rem; margin-bottom: 14px;">
+        <div>⚠️ Group membership changed! Tap below so everyone gets assigned a Secret Santa match.</div>
+        <button type="button" class="btn btn-primary btn-sm" style="margin-top: 8px;" onclick="OrganiserApp.redrawNames(true)">
+          🎲 Draw Names Now
+        </button>
+      </div>
+
+      <div id="org-participants-list"></div>
+
+      <hr style="border: none; border-top: 1px solid var(--border); margin: 20px 0 16px;" />
+
+      <div style="font-weight: 700; font-size: 0.95rem; margin-bottom: 10px;">+ Add Another Participant</div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <input type="text" id="new-member-name" class="input-field" placeholder="Member name" style="flex: 1 1 180px;" />
+        <input type="email" id="new-member-email" class="input-field" placeholder="Email (optional)" style="flex: 1 1 180px;" />
+        <button type="button" class="btn btn-secondary" style="flex: 1 1 auto;" onclick="OrganiserApp.addParticipant()">Add Member</button>
+      </div>
+    </div>
+
+    <!-- Right Column: Group Code & Exclusions -->
+    <div style="display: flex; flex-direction: column; gap: 20px;">
+      <div class="card">
+        <div class="card-title" style="font-size: 1.1rem;">Group Reuse Code</div>
+        <div class="card-subtitle" style="margin-bottom: 12px;">
+          Save this code to reuse this group next year without repeat matches:
+        </div>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--surface-muted); padding: 12px 16px; border-radius: 12px;">
+          <code id="org-public-code" style="font-size: 1.18rem; font-weight: 800; letter-spacing: 0.08em; color: var(--primary);">--------</code>
+          <button type="button" class="btn btn-outline btn-sm" onclick="OrganiserApp.copyGroupCode()">Copy Code</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="font-size: 1.1rem;">Draw Exclusions</div>
+        <div class="card-subtitle" style="margin-bottom: 12px;">
+          Prevent specific pairs from drawing each other (apply &amp; redraw to take effect).
+        </div>
+        <div id="org-exclusions-summary" style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 14px;"></div>
+        <button type="button" class="btn btn-secondary btn-sm btn-block" onclick="OrganiserApp.openExclusionsModal()">
+          ⚙️ Manage Exclusions
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Celebration Details Modal -->
+<div id="org-settings-modal" class="modal-backdrop">
+  <div class="modal-panel">
+    <div class="card-title">Edit Celebration Details</div>
+    <div class="card-subtitle">Changes update immediately for all members.</div>
+    <div class="form-group">
+      <label class="form-label">Celebration Title</label>
+      <input type="text" id="edit-group-title" class="input-field" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Celebration Date</label>
+      <input type="text" id="edit-group-date" class="input-field" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Gift Budget (₹ INR)</label>
+      <input type="number" id="edit-group-budget" class="input-field" min="0" step="50" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Welcome Message</label>
+      <textarea id="edit-group-message" class="textarea-field" rows="3"></textarea>
+    </div>
+    <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px;">
+      <button type="button" class="btn btn-secondary" onclick="OrganiserApp.closeSettingsModal()">Cancel</button>
+      <button type="button" class="btn btn-primary" onclick="OrganiserApp.saveSettings()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Manage Exclusions Modal -->
+<div id="org-exclusions-modal" class="modal-backdrop">
+  <div class="modal-panel">
+    <div class="card-title">Manage Draw Exclusions</div>
+    <div class="card-subtitle">Select who each member is NOT allowed to draw.</div>
+    <div id="org-exclusions-editor"></div>
+    <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px;">
+      <button type="button" class="btn btn-secondary" onclick="OrganiserApp.closeExclusionsModal()">Cancel</button>
+      <button type="button" class="btn btn-primary" onclick="OrganiserApp.saveExclusions()">Save &amp; Validate</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/group.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => OrganiserApp.init());
+</script>
+{% endblock %}

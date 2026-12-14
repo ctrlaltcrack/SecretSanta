@@ -1,0 +1,271 @@
+{% extends "base.html" %}
+
+{% block title %}Salem Fellowship Youth Secret Santa{% endblock %}
+
+{% block content %}
+<div class="wizard-shell">
+  <div class="hero-header">
+    <div class="hero-logo-wrap">
+      <img
+        src="/static/img/salem-fellowship-logo.png"
+        alt="Salem Fellowship Youth Logo"
+        class="hero-logo-img js-salem-logo"
+      />
+    </div>
+    <div class="privacy-highlight-pill">
+      🔒 Private Wishlists: Visible ONLY to the Secret Santa who picked you!
+    </div>
+    <h1>Salem Fellowship Youth Secret Santa</h1>
+    <p>Organise our fellowship Secret Santa gift exchange via WhatsApp, Email, or magic links — featuring {{ total_gifts }}+ curated Amazon.in gifts.</p>
+
+    <div class="gifts-illustration" aria-hidden="true">
+      <svg width="220" height="66" viewBox="0 0 220 66" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Left Gift Box: Holly Green with White & Red Ribbon -->
+        <rect x="22" y="28" width="44" height="34" rx="6" fill="#146B3A"/>
+        <rect x="18" y="20" width="52" height="11" rx="4" fill="#1B8549"/>
+        <rect x="41" y="20" width="6" height="42" fill="#FFFFFF"/>
+        <!-- Center Gift Box: Christmas Red with Holly Green Ribbon -->
+        <rect x="86" y="18" width="50" height="44" rx="7" fill="#C8102E"/>
+        <rect x="82" y="10" width="58" height="12" rx="4" fill="#E01E3C"/>
+        <rect x="108" y="10" width="6" height="52" fill="#FFFFFF"/>
+        <circle cx="104" cy="7" r="5" stroke="#146B3A" stroke-width="3.5"/>
+        <circle cx="118" cy="7" r="5" stroke="#146B3A" stroke-width="3.5"/>
+        <!-- Right Gift Box: Snow White with Christmas Red Ribbon -->
+        <rect x="154" y="30" width="42" height="32" rx="6" fill="#FFFFFF" stroke="#DFE7E2" stroke-width="2"/>
+        <rect x="150" y="22" width="50" height="10" rx="4" fill="#F3F6F4" stroke="#DFE7E2" stroke-width="2"/>
+        <rect x="172" y="22" width="6" height="40" fill="#C8102E"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Multi-step Progress Bar (Steps 1 to 8) -->
+  <div class="progress-track" aria-label="Setup Progress">
+    <div id="wizard-progress" class="progress-fill" style="width: 12.5%;"></div>
+  </div>
+
+  <div class="card">
+    <!-- STEP 1: Organiser Name -->
+    <section class="wizard-step" data-step="1">
+      <div class="card-title">What's your name?</div>
+      <div class="card-subtitle">Start your Secret Santa group in under a minute.</div>
+
+      <div class="form-group">
+        <input
+          type="text"
+          id="organiser-name"
+          class="input-field"
+          placeholder="Enter your name (e.g., Akshara or Person A)"
+          maxlength="60"
+          autocomplete="off"
+        />
+      </div>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="organiser-participates" checked />
+        <span>Include me (the organiser) in the draw</span>
+      </label>
+
+      <div class="wizard-nav">
+        <button type="button" class="btn btn-primary btn-block" onclick="Wizard.nextStep()">
+          Continue &rarr;
+        </button>
+      </div>
+
+      <hr style="border: none; border-top: 1px solid var(--border); margin: 22px 0 16px;" />
+
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <div>
+          <div style="font-weight: 700; font-size: 0.93rem;">Have you drawn names before?</div>
+          <div style="font-size: 0.86rem; color: var(--text-secondary); margin-top: 2px;">
+            <a href="#" onclick="Wizard.openReuseModal(event)" style="font-weight: 700;">Reuse a previous group</a>
+            to make sure everyone draws a new name.
+          </div>
+        </div>
+        <div style="background: var(--surface-muted); border-radius: 12px; padding: 11px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+          <span style="font-size: 0.84rem; color: var(--text-secondary);">
+            Want to test the <strong>A &rarr; B Private Wishlist</strong> rule right away?
+          </span>
+          <button type="button" class="btn btn-outline btn-sm" onclick="Wizard.quickDemoFill()">
+            ⚡ Quick Fill 4 Players (A, B, C, D)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2: Participants -->
+    <section class="wizard-step" data-step="2" style="display: none;">
+      <div class="card-title">Who are you drawing names with?</div>
+      <div class="card-subtitle">Enter at least 3 members so every Secret Santa match stays a true mystery.</div>
+
+      <div class="form-group">
+        <label class="form-label" style="font-size: 0.8rem; color: var(--text-muted);">Member 1 (Organiser)</label>
+        <input type="text" id="step2-org-preview" class="input-field" disabled />
+      </div>
+
+      <div id="participants-container"></div>
+
+      <button type="button" class="btn btn-secondary btn-sm" onclick="Wizard.addParticipantInput()" style="margin-top: 4px;">
+        + Add another member
+      </button>
+
+      <div class="wizard-nav">
+        <button type="button" class="btn btn-back" onclick="Wizard.prevStep()" title="Back">&lsaquo;</button>
+        <button type="button" class="btn btn-primary btn-block" onclick="Wizard.nextStep()">Continue &rarr;</button>
+      </div>
+    </section>
+
+    <!-- STEP 3: Exclusions -->
+    <section class="wizard-step" data-step="3" style="display: none;">
+      <div class="card-title">Want to exclude certain draws?</div>
+      <div class="card-subtitle">This prevents someone from drawing a specific name (e.g., their partner or last year's match).</div>
+
+      <div class="pill-grid single-col">
+        <button type="button" id="excl-off-btn" class="choice-pill active" onclick="Wizard.toggleExclusionMode(false)">
+          <span>Do not set exclusions</span>
+          <span>✓</span>
+        </button>
+        <button type="button" id="excl-on-btn" class="choice-pill" onclick="Wizard.toggleExclusionMode(true)">
+          <span>Set exclusions</span>
+          <span>⚙️</span>
+        </button>
+      </div>
+
+      <div id="exclusions-list-wrap" style="display: none; margin-top: 16px;">
+        <div id="exclusions-member-rows"></div>
+        <div id="exclusions-error" style="display: none; color: var(--crimson); font-size: 0.86rem; font-weight: 600; margin-top: 8px;"></div>
+      </div>
+
+      <div class="wizard-nav">
+        <button type="button" class="btn btn-back" onclick="Wizard.prevStep()">&lsaquo;</button>
+        <button type="button" class="btn btn-primary btn-block" onclick="Wizard.nextStep()">Continue &rarr;</button>
+      </div>
+    </section>
+
+    <!-- STEP 4: Celebration Theme -->
+    <section class="wizard-step" data-step="4" style="display: none;">
+      <div class="card-title">What are you celebrating?</div>
+      <div class="card-subtitle">Pick an occasion for your gift exchange.</div>
+
+      <div id="theme-pills" class="pill-grid"></div>
+
+      <div class="form-group" style="margin-top: 12px;">
+        <label class="form-label">Group Title</label>
+        <input type="text" id="group-title-input" class="input-field" value="Salem Fellowship Youth Secret Santa" maxlength="120" />
+      </div>
+
+      <div class="wizard-nav">
+        <button type="button" class="btn btn-back" onclick="Wizard.prevStep()">&lsaquo;</button>
+        <button type="button" class="btn btn-primary btn-block" onclick="Wizard.nextStep()">Continue &rarr;</button>
+      </div>
+    </section>
+
+    <!-- STEP 5: Celebration Date -->
+    <section class="wizard-step" data-step="5" style="display: none;">
+      <div class="card-title">When are you celebrating?</div>
+      <div class="card-subtitle">Choose a gift exchange date so everyone shops on time.</div>
+
+      <div id="date-pills" class="pill-grid single-col"></div>
+
+      <div id="custom-date-wrap" class="form-group" style="display: none; margin-top: 12px;">
+        <label class="form-label">Choose a custom date</label>
+        <input type="date" id="custom-date-input" class="input-field" value="2026-12-25" />
+      </div>
+
+      <div class="wizard-nav">
+        <button type="button" class="btn btn-back" onclick="Wizard.prevStep()">&lsaquo;</button>
+        <button type="button" class="btn btn-primary btn-block" onclick="Wizard.nextStep()">Continue &rarr;</button>
+      </div>
+    </section>
+
+    <!-- STEP 6: Gift Budget -->
+    <section class="wizard-step" data-step="6" style="display: none;">
+      <div class="card-title">How much should people spend?</div>
+      <div class="card-subtitle">We'll highlight matching Amazon.in gifts within this budget.</div>
+
+      <div id="budget-pills" class="pill-grid"></div>
+
+      <div id="custom-budget-wrap" class="form-group" style="display: none; margin-top: 12px;">
+        <label class="form-label">Custom gift amount (₹ INR)</label>
+        <input type="number" id="custom-budget-input" class="input-field" placeholder="Enter amount in ₹ (e.g. 750)" min="50" step="50" />
+      </div>
+
+      <div class="wizard-nav">
+        <button type="button" class="btn btn-back" onclick="Wizard.prevStep()">&lsaquo;</button>
+        <button type="button" class="btn btn-primary btn-block" onclick="Wizard.nextStep()">Continue &rarr;</button>
+      </div>
+    </section>
+
+    <!-- STEP 7: Group Invitation Message -->
+    <section class="wizard-step" data-step="7" style="display: none;">
+      <div class="card-title">What's your message for the group?</div>
+      <div class="card-subtitle">Members will see this welcome note when they open their private draw link.</div>
+
+      <div class="form-group">
+        <textarea
+          id="invitation-message"
+          class="textarea-field"
+          rows="4"
+          maxlength="2048"
+        >✨ Welcome to Salem Fellowship Youth Secret Santa! Add your favorite gifts to your private wish list and draw a name. Remember: your wish list is visible ONLY to the Secret Santa who picks your name!</textarea>
+      </div>
+
+      <div class="wizard-nav">
+        <button type="button" class="btn btn-back" onclick="Wizard.prevStep()">&lsaquo;</button>
+        <button type="button" class="btn btn-primary btn-block" onclick="Wizard.nextStep()">Continue &rarr;</button>
+      </div>
+    </section>
+
+    <!-- STEP 8: Organiser Email & Launch -->
+    <section class="wizard-step" data-step="8" style="display: none;">
+      <div class="card-title">Confirm &amp; Draw Names!</div>
+      <div class="card-subtitle">Enter your email (optional) to save your organiser details and generate private magic invite links for every player.</div>
+
+      <div class="form-group">
+        <label class="form-label">Organiser Email (Optional)</label>
+        <input type="email" id="organiser-email" class="input-field" placeholder="you@example.com" />
+      </div>
+
+      <div id="review-summary" style="background: var(--surface-muted); border-radius: 14px; padding: 14px 16px; font-size: 0.88rem; line-height: 1.6; margin-bottom: 14px;"></div>
+
+      <div class="wizard-nav">
+        <button type="button" class="btn btn-back" onclick="Wizard.prevStep()">&lsaquo;</button>
+        <button type="button" id="submit-group-btn" class="btn btn-emerald btn-block" onclick="Wizard.submitGroup()">
+          🎁 Create Group &amp; Draw Names
+        </button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Exclusion Modal -->
+<div id="exclusion-modal" class="modal-backdrop">
+  <div class="modal-panel">
+    <div class="card-title" id="excl-modal-title">Select exclusions</div>
+    <div class="card-subtitle">Checked people will NOT be drawn by this member.</div>
+    <div id="excl-modal-checkboxes"></div>
+    <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+      <button type="button" class="btn btn-secondary" onclick="Wizard.closeExclusionModal()">Cancel</button>
+      <button type="button" class="btn btn-primary" onclick="Wizard.saveExclusionModal()">Save Exclusions</button>
+    </div>
+  </div>
+</div>
+
+<!-- Reuse Previous Group Modal -->
+<div id="reuse-modal" class="modal-backdrop">
+  <div class="modal-panel">
+    <div class="card-title">Reuse a Previous Group</div>
+    <div class="card-subtitle">Enter your previous celebration's 8-character Group Code to import members and automatically prevent repeat matches!</div>
+    <div class="form-group">
+      <input type="text" id="reuse-code-input" class="input-field" placeholder="e.g. A7F9K2M1" style="text-transform: uppercase;" />
+    </div>
+    <div style="display: flex; justify-content: flex-end; gap: 10px;">
+      <button type="button" class="btn btn-secondary" onclick="Wizard.closeReuseModal()">Cancel</button>
+      <button type="button" class="btn btn-primary" onclick="Wizard.loadPreviousGroup()">Import Group</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/wizard.js"></script>
+{% endblock %}

@@ -1,0 +1,14 @@
+# Byte-compiled / caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local SQLite database (auto-created on startup)
+*.db
+*.sqlite3
+
+# Virtual environments & env files
+.venv/
+venv/
+env/
+.env

@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Gift Finder — Salem Fellowship Youth Secret Santa{% endblock %}
+
+{% block content %}
+<div id="gift-finder-app" data-member-token="{{ member_token }}" data-member-name="{{ member_name }}" data-budget="{{ budget_inr or '' }}">
+  <div class="hero-header" style="margin-bottom: 24px;">
+    <div class="hero-logo-wrap">
+      <img
+        src="/static/img/salem-fellowship-logo.png"
+        alt="Salem Fellowship Youth Logo"
+        class="hero-logo-img js-salem-logo"
+      />
+    </div>
+    <div class="privacy-highlight-pill">🛍️ All {{ total_gifts }} Featured Amazon.in Products</div>
+    <h1>Salem Fellowship Youth Secret Santa &mdash; Gift Finder</h1>
+    <p>Discover trending Amazon.in gifts across every budget — and add favorites straight to your <strong>Private Santa-Only Wish List</strong>.</p>
+  </div>
+
+  <!-- Active Member Context Banner -->
+  <div id="gf-active-member-banner" class="privacy-banner" style="display: none; align-items: center; justify-content: space-between; flex-wrap: wrap;">
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <span style="font-size: 1.3rem;">🔒</span>
+      <span>
+        Adding gifts to <strong id="gf-active-member-name">your</strong> Private Wish List
+        (visible <strong>only</strong> to the Secret Santa who picked you!).
+      </span>
+    </div>
+    <a id="gf-back-to-portal" href="#" class="btn btn-emerald btn-sm">&larr; Back to My Portal</a>
+  </div>
+
+  <!-- Search & Filters -->
+  <div class="filter-bar">
+    <div class="filter-grid">
+      <input
+        type="text"
+        id="gf-search"
+        class="input-field"
+        placeholder="Search in Gift Finder (e.g. power bank, mug, perfume, speaker, UNO)..."
+        oninput="GiftFinderApp.debouncedSearch()"
+      />
+      <select id="gf-gender" class="select-field" onchange="GiftFinderApp.search(true)">
+        <option value="all">Gender: No preference</option>
+        <option value="women">Women</option>
+        <option value="men">Men</option>
+      </select>
+      <select id="gf-age" class="select-field" onchange="GiftFinderApp.search(true)">
+        <option value="all">Age: All ages</option>
+        <option value="under_12">12 years &amp; under</option>
+        <option value="12_18">12 - 18 years</option>
+        <option value="18_25">18 - 25 years</option>
+        <option value="25_35">25 - 35 years</option>
+        <option value="35_50">35 - 50 years</option>
+        <option value="50_plus">50 years &amp; over</option>
+      </select>
+      <select id="gf-price" class="select-field" onchange="GiftFinderApp.search(true)">
+        <option value="">Price: All Budgets</option>
+        <option value="0-250">Under ₹250</option>
+        <option value="0-500">Under ₹500</option>
+        <option value="0-1000">Under ₹1,000</option>
+        <option value="500-1000">₹500 – ₹1,000</option>
+        <option value="1000-2000">₹1,000 – ₹2,000</option>
+        <option value="2000-60000">₹2,000 &amp; above</option>
+      </select>
+      <select id="gf-sort" class="select-field" onchange="GiftFinderApp.search(true)">
+        <option value="popular">Sort: Most Popular ❤️</option>
+        <option value="trending">Trending First 🔥</option>
+        <option value="price_asc">Price: Low to High</option>
+        <option value="price_desc">Price: High to Low</option>
+      </select>
+    </div>
+
+    <div id="gf-category-chips" class="category-chips"></div>
+  </div>
+
+  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
+    <div id="gf-results-count" style="font-weight: 700; color: var(--text-secondary); font-size: 0.92rem;">Loading gifts...</div>
+    <button type="button" class="btn btn-secondary btn-sm" onclick="GiftFinderApp.clearFilters()">Clear All Filters</button>
+  </div>
+
+  <div id="gf-products-grid" class="products-grid"></div>
+
+  <div style="text-align: center; margin-top: 28px;">
+    <button type="button" id="gf-load-more" class="btn btn-primary" style="display: none;" onclick="GiftFinderApp.loadMore()">
+      Load More Gifts
+    </button>
+    <div id="gf-end-wrap" style="display: none; color: var(--text-secondary); font-weight: 700; margin-top: 12px;">
+      That's a wrap! 🎁 All matching Amazon.in gifts shown.
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/gift_finder.js"></script>
+{% endblock %}

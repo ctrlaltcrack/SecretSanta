@@ -1,0 +1,302 @@
+{% extends "base.html" %}
+
+{% block title %}{{ member_name }} — Salem Fellowship Youth Secret Santa{% endblock %}
+
+{% block content %}
+<div id="member-app" data-token="{{ access_token }}">
+  <!-- Celebration Header -->
+  <div class="portal-header-card">
+    <div>
+      <div class="privacy-highlight-pill">🎅 Salem Fellowship Youth &bull; <strong>{{ member_name }}</strong></div>
+      <h1 id="mem-group-title" style="margin: 4px 0 6px; font-size: 1.75rem;">{{ group_title }}</h1>
+      <div id="mem-welcome-msg" style="color: var(--text-secondary); font-size: 0.94rem; max-width: 650px;"></div>
+      <div class="meta-chips" id="mem-meta-chips"></div>
+    </div>
+    <div id="mem-org-link-wrap" class="portal-header-actions"></div>
+  </div>
+
+  <!-- Stage A: Unrevealed Draw Box -->
+  <div id="draw-reveal-stage" class="draw-stage" style="display: none;">
+    <div class="gift-bounce" onclick="MemberApp.revealDraw()" title="Tap to unwrap your Secret Santa match!">🎁</div>
+    <h2 style="margin: 14px 0 8px; font-size: 1.45rem;">Ready to draw your Secret Santa name, {{ member_name }}?</h2>
+    <p style="color: var(--text-secondary); max-width: 460px; margin: 0 auto 20px; font-size: 0.95rem;">
+      Tap the gift box or button below to secretly reveal who you're buying a gift for — and unlock their <strong>private wish list</strong>!
+    </p>
+    <button type="button" class="btn btn-primary" onclick="MemberApp.revealDraw()">
+      ✨ Draw My Secret Santa Name!
+    </button>
+  </div>
+
+  <!-- Stage B: Waiting for Organiser Draw -->
+  <div id="draw-pending-stage" class="draw-stage" style="display: none;">
+    <div style="font-size: 3rem;">⏳</div>
+    <h2 style="margin: 10px 0 6px; font-size: 1.4rem;">Names haven't been drawn yet</h2>
+    <p style="color: var(--text-secondary); max-width: 460px; margin: 0 auto; font-size: 0.94rem;">
+      You can already build your <strong>Private Wish List</strong> below! Once the organiser draws names, only the person who picks you will be able to see it.
+    </p>
+  </div>
+
+  <!-- Stage C: Matched Banner -->
+  <div id="matched-banner" class="matched-banner" style="display: none;">
+    <div>
+      <div style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.9;">
+        🤫 Top Secret Assignment (Only You Know This!)
+      </div>
+      <div style="font-size: 1.45rem; font-weight: 800; margin-top: 6px; line-height: 1.3;">
+        You are the Secret Santa for <span id="matched-recipient-name" class="matched-name-highlight">...</span> 🎁
+      </div>
+      <div style="font-size: 0.9rem; opacity: 0.92; margin-top: 6px;">
+        Because you picked <strong class="js-recipient-name">them</strong>, their wish list is unlocked <strong>exclusively for you</strong>!
+      </div>
+    </div>
+    <button type="button" class="btn" style="background: #ffffff; color: var(--emerald);" onclick="MemberApp.switchTab('giftee')">
+      View <span class="js-recipient-name">Giftee</span>'s Wish List &rarr;
+    </button>
+  </div>
+
+  <!-- Navigation Tabs (Touch-scrollable on narrow phones) -->
+  <div class="tabs-bar" role="tablist">
+    <button type="button" class="tab-btn active" data-tab="giftee" onclick="MemberApp.switchTab('giftee')">
+      🎁 <span id="tab-giftee-label">Giftee's Wish List</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="my-wishlist" onclick="MemberApp.switchTab('my-wishlist')">
+      🔒 My Wish List (<span id="my-wishlist-count">0</span>)
+    </button>
+    <button type="button" class="tab-btn" data-tab="roster" onclick="MemberApp.switchTab('roster')">
+      👥 Group &amp; Privacy
+    </button>
+  </div>
+
+  <!-- TAB 1: MY GIFTEE'S PRIVATE WISH LIST & ANONYMOUS Q&A -->
+  <section id="tab-panel-giftee">
+    <div id="giftee-locked-notice" class="card" style="display: none; text-align: center; padding: 34px 20px;">
+      <div style="font-size: 2.5rem; margin-bottom: 8px;">🎩</div>
+      <div class="card-title">Draw your name first to unlock your giftee's private wish list!</div>
+      <div class="card-subtitle" style="margin-bottom: 0;">
+        Once you reveal your match above, only that person's wish list will unlock here.
+      </div>
+    </div>
+
+    <div id="giftee-unlocked-content" style="display: none;">
+      <div class="privacy-banner">
+        <span style="font-size: 1.35rem; flex-shrink: 0;">🔓</span>
+        <div>
+          <strong>Exclusively Unlocked for You ({{ member_name }}):</strong>
+          <strong class="js-recipient-name">Your giftee</strong> got picked by you, so their wish list is visible <strong>only to you</strong> (and <span class="js-recipient-name">them</span>). No other member in the group can see any of these items!
+        </div>
+      </div>
+
+      <div class="portal-two-col">
+        <div class="card">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;">
+            <div>
+              <div class="card-title"><span class="js-recipient-name">Giftee</span>'s Private Wish List</div>
+              <div class="card-subtitle" style="margin-bottom: 0;">
+                Tap any item to view or buy on <strong>Amazon.in</strong>. You can privately mark your chosen gift (hidden from <span class="js-recipient-name">them</span>!).
+              </div>
+            </div>
+            <a href="/gift-finder" target="_blank" class="btn btn-outline btn-sm">
+              🛍️ Amazon.in Gift Finder &nearr;
+            </a>
+          </div>
+
+          <div id="recipient-wishlist-list"></div>
+        </div>
+
+        <!-- Anonymous Q&A to Giftee -->
+        <div class="card">
+          <div class="card-title" style="font-size: 1.12rem;">🕵️ Ask <span class="js-recipient-name">Giftee</span> Anonymously</div>
+          <div class="card-subtitle">
+            Need their size, favorite color, or a gift hint? Your identity stays 100% secret!
+          </div>
+          <div id="chat-to-recipient-box" class="chat-box"></div>
+          <div style="display: flex; gap: 8px;">
+            <input
+              type="text"
+              id="chat-to-recipient-input"
+              class="input-field"
+              placeholder="Ask an anonymous question..."
+              onkeydown="if(event.key==='Enter') MemberApp.sendToRecipient()"
+            />
+            <button type="button" class="btn btn-primary btn-sm" style="min-height: 46px; padding: 0 18px;" onclick="MemberApp.sendToRecipient()">Send</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: MY OWN PRIVATE WISH LIST -->
+  <section id="tab-panel-my-wishlist" style="display: none;">
+    <div class="privacy-banner">
+      <span style="font-size: 1.35rem; flex-shrink: 0;">🔒</span>
+      <div>
+        <strong>Your Wish List is Hidden from the Group:</strong>
+        Items you add below are <strong>NOT visible to all players</strong>. They are unlocked <strong>strictly for the 1 Secret Santa who picked your name</strong>!
+      </div>
+    </div>
+
+    <div class="portal-two-col">
+      <div class="card">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px;">
+          <div>
+            <div class="card-title">{{ member_name }}'s Private Wish List</div>
+            <div class="card-subtitle" style="margin-bottom: 0;">
+              Add gifts from our 360+ Amazon.in catalog or paste any Amazon product link.
+            </div>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; width: 100%;">
+            <button type="button" class="btn btn-primary btn-sm" style="flex: 1 1 200px;" onclick="MemberApp.openCatalogModal()">
+              🛍️ Pick from Amazon.in Catalog
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" style="flex: 1 1 200px;" onclick="MemberApp.openCustomGiftModal()">
+              🔗 Paste Amazon Link / Custom
+            </button>
+          </div>
+        </div>
+
+        <div id="my-wishlist-list"></div>
+      </div>
+
+      <!-- Anonymous Questions FROM My Secret Santa -->
+      <div class="card">
+        <div class="card-title" style="font-size: 1.12rem;">🎅 Messages from Your Secret Santa</div>
+        <div class="card-subtitle">
+          Reply to anonymous hint questions from the person who picked your name!
+        </div>
+        <div id="chat-from-santa-box" class="chat-box"></div>
+        <div style="display: flex; gap: 8px;">
+          <input
+            type="text"
+            id="chat-from-santa-input"
+            class="input-field"
+            placeholder="Send a hint to your Secret Santa..."
+            onkeydown="if(event.key==='Enter') MemberApp.replyToSanta()"
+          />
+          <button type="button" class="btn btn-primary btn-sm" style="min-height: 46px; padding: 0 18px;" onclick="MemberApp.replyToSanta()">Reply</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: GROUP PLAYERS & PRIVACY MATRIX -->
+  <section id="tab-panel-roster" style="display: none;">
+    <div class="card">
+      <div class="card-title">Salem Fellowship Youth Players &amp; Privacy Matrix</div>
+      <div class="card-subtitle">
+        In Salem Fellowship Youth Secret Santa, wish lists are strictly private — you can ONLY access your own wish list and the wish list of the 1 person you picked.
+      </div>
+      <div id="roster-list"></div>
+    </div>
+  </section>
+</div>
+
+<!-- Modal 1: Embedded 360+ Amazon.in Gift Finder Picker -->
+<div id="catalog-picker-modal" class="modal-backdrop">
+  <div class="modal-panel modal-wide">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px;">
+      <div>
+        <div class="card-title" style="margin-bottom: 2px;">🛍️ Amazon.in Gift Finder (360+ Gifts)</div>
+        <div class="card-subtitle" style="margin-bottom: 0;">Tap <strong>"+ Add"</strong> — visible only to your Secret Santa!</div>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="MemberApp.closeCatalogModal()">✕ Close</button>
+    </div>
+
+    <div class="filter-bar" style="padding: 12px;">
+      <div class="modal-filter-grid">
+        <input
+          type="text"
+          id="modal-gf-search"
+          class="input-field"
+          placeholder="Search Amazon.in gifts (earbuds, mug, perfume)..."
+          oninput="MemberApp.debouncedCatalogSearch()"
+        />
+        <select id="modal-gf-category" class="select-field" onchange="MemberApp.searchModalCatalog(true)">
+          <option value="all">All Categories</option>
+        </select>
+        <select id="modal-gf-maxprice" class="select-field" onchange="MemberApp.searchModalCatalog(true)">
+          <option value="">Any Price</option>
+          <option value="250">Under ₹250</option>
+          <option value="500">Under ₹500</option>
+          <option value="1000">Under ₹1,000</option>
+          <option value="1500">Under ₹1,500</option>
+          <option value="2000">Under ₹2,000</option>
+          <option value="5000">Under ₹5,000</option>
+        </select>
+        <select id="modal-gf-sort" class="select-field" onchange="MemberApp.searchModalCatalog(true)">
+          <option value="popular">Most Popular ❤️</option>
+          <option value="price_asc">Price: Low to High</option>
+          <option value="price_desc">Price: High to Low</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="modal-gf-results-info" style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 10px; font-weight: 600;"></div>
+    <div id="modal-gf-grid" class="products-grid"></div>
+    <div style="text-align: center; margin-top: 18px;">
+      <button type="button" id="modal-gf-loadmore" class="btn btn-secondary btn-sm" style="display: none;" onclick="MemberApp.loadMoreModalCatalog()">
+        Load More Amazon Gifts
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 2: Paste Any Amazon.in URL / Add Custom Gift -->
+<div id="custom-gift-modal" class="modal-backdrop">
+  <div class="modal-panel">
+    <div class="card-title">Add Amazon.in Link or Custom Gift</div>
+    <div class="card-subtitle">Paste any product link from Amazon.in (or add your own gift idea). Only your Secret Santa will see it!</div>
+
+    <div class="form-group">
+      <label class="form-label">Amazon.in Product Link (Optional)</label>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <input type="url" id="custom-amazon-url" class="input-field" style="flex: 1 1 210px;" placeholder="https://www.amazon.in/dp/..." />
+        <button type="button" class="btn btn-outline btn-sm" onclick="MemberApp.autofillFromAmazonUrl()" style="min-height: 46px; white-space: nowrap;">
+          ✨ Auto-Fill
+        </button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Gift Title *</label>
+      <input type="text" id="custom-gift-title" class="input-field" placeholder="e.g., boAt Wireless Earbuds or Classic Leather Journal" />
+    </div>
+
+    <div class="form-two-col">
+      <div class="form-group">
+        <label class="form-label">Approx. Price (₹ INR)</label>
+        <input type="number" id="custom-gift-price" class="input-field" placeholder="e.g. 499" min="0" inputmode="decimal" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Priority</label>
+        <select id="custom-gift-priority" class="select-field">
+          <option value="must_have">⭐ Must Have</option>
+          <option value="would_love" selected>❤️ Would Love</option>
+          <option value="nice_to_have">✨ Nice to Have</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Image URL (Optional)</label>
+      <input type="url" id="custom-gift-image" class="input-field" placeholder="https://m.media-amazon.com/images/I/..." />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Note for Your Secret Santa (Size, Color, Variant)</label>
+      <input type="text" id="custom-gift-note" class="input-field" placeholder="e.g., Size Medium, Matte Black color preferred" maxlength="300" />
+    </div>
+
+    <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; flex-wrap: wrap;">
+      <button type="button" class="btn btn-secondary" style="flex: 1 1 auto;" onclick="MemberApp.closeCustomGiftModal()">Cancel</button>
+      <button type="button" class="btn btn-emerald" style="flex: 2 1 auto;" onclick="MemberApp.saveCustomGift()">+ Save to Private Wish List</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/group.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => MemberApp.init());
+</script>
+{% endblock %}
