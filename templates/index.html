@@ -43,7 +43,7 @@
     <div id="wizard-progress" class="progress-fill" style="width: 12.5%;"></div>
   </div>
 
-  <div class="card">
+  <div class="card glass-wizard-card">
     <!-- STEP 1: Organiser Registration -->
     <section class="wizard-step" data-step="1">
       <div class="card-title">Organiser Registration</div>
@@ -111,12 +111,12 @@
         </button>
       </div>
 
-      <hr style="border: none; border-top: 1px solid var(--border); margin: 22px 0 16px;" />
+      <hr class="glass-divider" />
 
-      <div>
-        <div style="font-weight: 700; font-size: 0.93rem;">Have you drawn names before?</div>
-        <div style="font-size: 0.86rem; color: var(--text-secondary); margin-top: 2px;">
-          <a href="#" onclick="Wizard.openReuseModal(event)" style="font-weight: 700;">Reuse a previous group</a>
+      <div class="reuse-group-note">
+        <div style="font-weight: 800; font-size: 0.94rem; color: #ffffff;">Have you drawn names before?</div>
+        <div style="font-size: 0.87rem; color: #fff3db; margin-top: 3px;">
+          <a href="#" onclick="Wizard.openReuseModal(event)" class="gold-link">Reuse a previous group</a>
           to make sure everyone draws a new name.
         </div>
       </div>
@@ -128,7 +128,7 @@
       <div class="card-subtitle">Enter each member's Name, Age, Mail ID, and WhatsApp Number (minimum 3 members recommended).</div>
 
       <div class="form-group">
-        <label class="form-label" style="font-size: 0.8rem; color: var(--text-muted);">Member 1 (Organiser)</label>
+        <label class="form-label" style="font-size: 0.82rem;">Member 1 (Organiser)</label>
         <input type="text" id="step2-org-preview" class="input-field" disabled />
       </div>
 
@@ -250,7 +250,7 @@
       <div class="card-title">Confirm &amp; Draw Names!</div>
       <div class="card-subtitle">Review your group details below and generate private invite links for every member's WhatsApp &amp; Mail ID.</div>
 
-      <div id="review-summary" style="background: var(--surface-muted); border-radius: 14px; padding: 14px 16px; font-size: 0.88rem; line-height: 1.65; margin-bottom: 14px;"></div>
+      <div id="review-summary" class="glass-review-box"></div>
 
       <div class="wizard-nav">
         <button type="button" class="btn btn-back" onclick="Wizard.prevStep()">&lsaquo;</button>

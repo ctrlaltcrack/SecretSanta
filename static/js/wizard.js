@@ -530,8 +530,8 @@ window.Wizard = {
         activeMembers.map((m) => `${m.name} (${m.age})`).join(", ")
       )}</div>
       <div><strong>🚫 Draw Exclusions:</strong> ${exclCount ? `${exclCount} exclusion rule(s) active` : "None"}</div>
-      <div style="color: var(--emerald); font-weight: 700; margin-top: 6px;">
-        🔒 Privacy Mode: Every player's wish list is visible ONLY to the 1 Secret Santa who picks them!
+      <div style="color: var(--gold-bright); font-weight: 800; margin-top: 6px;">
+        🎄 Surprise Mode: Every player's wish list is visible ONLY to the 1 Secret Santa who spins their name!
       </div>
     `;
   },
