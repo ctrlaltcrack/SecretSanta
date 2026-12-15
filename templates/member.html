@@ -15,43 +15,69 @@
     <div id="mem-org-link-wrap" class="portal-header-actions"></div>
   </div>
 
-  <!-- Stage A: Unrevealed Draw Box -->
+  <!-- Stage A: Interactive Christmas Spinning Wheel Draw -->
   <div id="draw-reveal-stage" class="draw-stage" style="display: none;">
-    <div class="gift-bounce" onclick="MemberApp.revealDraw()" title="Tap to unwrap your Secret Santa match!">🎁</div>
-    <h2 style="margin: 14px 0 8px; font-size: 1.45rem;">Ready to draw your Secret Santa name, {{ member_name }}?</h2>
-    <p style="color: var(--text-secondary); max-width: 460px; margin: 0 auto 20px; font-size: 0.95rem;">
-      Tap the gift box or button below to secretly reveal who you're buying a gift for — and unlock their <strong>private wish list</strong>!
+    <div style="font-size: 0.82rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-bright);">
+      🎄 Salem Fellowship Youth &bull; Wheel of Secret Santa ✨
+    </div>
+    <h2 style="margin: 8px 0 6px;">Spin the Wheel to Draw Your Name, {{ member_name }}!</h2>
+    <p style="color: #fff3db; max-width: 490px; margin: 0 auto 10px; font-size: 0.95rem;">
+      Every player is on the wheel! Tap <strong>Spin the Wheel</strong> to see who you're gifting this Christmas — and unlock their <strong>secret wish list</strong>.
     </p>
-    <button type="button" class="btn btn-primary" onclick="MemberApp.revealDraw()">
-      ✨ Draw My Secret Santa Name!
-    </button>
+
+    <div class="wheel-arena" onclick="MemberApp.spinWheelAndReveal()" title="Tap to Spin the Secret Santa Wheel!" style="cursor: pointer;">
+      <div id="wheel-pointer" class="wheel-pointer"></div>
+      <div class="wheel-outer-rim">
+        <canvas id="santa-wheel-canvas" width="560" height="560"></canvas>
+      </div>
+      <div class="wheel-center-cap">🎅</div>
+    </div>
+
+    <div id="wheel-result-callout" style="display: none; margin: 12px auto 16px; max-width: 440px; background: rgba(255, 213, 79, 0.2); border: 1.5px solid var(--gold-bright); padding: 12px 18px; border-radius: 16px;">
+      <div style="font-size: 0.85rem; font-weight: 800; color: var(--gold-bright);">🎉 CHRISTMAS MATCH SELECTED!</div>
+      <div id="wheel-winner-text" style="font-family: var(--font-christmas); font-size: 1.75rem; color: #ffffff; margin-top: 4px;"></div>
+    </div>
+
+    <div style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
+      <button type="button" id="spin-wheel-btn" class="btn btn-gold" onclick="MemberApp.spinWheelAndReveal()">
+        🎡 Spin the Christmas Wheel!
+      </button>
+      <button type="button" id="close-replay-btn" class="btn btn-outline" style="display: none; background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.4);" onclick="MemberApp.hideWheelReplay()">
+        Done &rarr; View Wish List
+      </button>
+    </div>
   </div>
 
   <!-- Stage B: Waiting for Organiser Draw -->
   <div id="draw-pending-stage" class="draw-stage" style="display: none;">
     <div style="font-size: 3rem;">⏳</div>
-    <h2 style="margin: 10px 0 6px; font-size: 1.4rem;">Names haven't been drawn yet</h2>
-    <p style="color: var(--text-secondary); max-width: 460px; margin: 0 auto; font-size: 0.94rem;">
-      You can already build your <strong>Private Wish List</strong> below! Once the organiser draws names, only the person who picks you will be able to see it.
+    <h2 style="margin: 10px 0 6px; font-size: 1.55rem;">The Wheel Is Being Prepared!</h2>
+    <p style="color: #fff3db; max-width: 460px; margin: 0 auto; font-size: 0.94rem;">
+      You can already build your <strong>Private Wish List</strong> below! Once the organiser activates the draw, your personal spinning wheel will appear right here.
     </p>
   </div>
 
   <!-- Stage C: Matched Banner -->
   <div id="matched-banner" class="matched-banner" style="display: none;">
     <div>
-      <div style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.9;">
-        🤫 Top Secret Assignment (Only You Know This!)
+      <div style="font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.07em; color: var(--gold-bright);">
+        🤫 Top Secret Christmas Match (For Your Eyes Only!)
       </div>
-      <div style="font-size: 1.45rem; font-weight: 800; margin-top: 6px; line-height: 1.3;">
-        You are the Secret Santa for <span id="matched-recipient-name" class="matched-name-highlight">...</span> 🎁
+      <div style="font-size: 1.45rem; font-weight: 800; margin-top: 6px; line-height: 1.35;">
+        You are the Secret Santa for <span id="matched-recipient-name" class="matched-name-highlight">...</span> 🎄
       </div>
-      <div style="font-size: 0.9rem; opacity: 0.92; margin-top: 6px;">
-        Because you picked <strong class="js-recipient-name">them</strong>, their wish list is unlocked <strong>exclusively for you</strong>!
+      <div style="font-size: 0.9rem; opacity: 0.94; margin-top: 6px;">
+        Because the wheel picked <strong class="js-recipient-name">them</strong> for you, their wish list is unlocked <strong>exclusively for you</strong>!
       </div>
     </div>
-    <button type="button" class="btn" style="background: #ffffff; color: var(--emerald);" onclick="MemberApp.switchTab('giftee')">
-      View <span class="js-recipient-name">Giftee</span>'s Wish List &rarr;
-    </button>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <button type="button" class="btn btn-gold btn-sm" onclick="MemberApp.openWheelReplay()">
+        🎡 Replay My Spin
+      </button>
+      <button type="button" class="btn btn-sm" style="background: #ffffff; color: var(--burgundy-deep);" onclick="MemberApp.switchTab('giftee')">
+        View <span class="js-recipient-name">Giftee</span>'s Wish List &rarr;
+      </button>
+    </div>
   </div>
 
   <!-- Navigation Tabs (Touch-scrollable on narrow phones) -->

@@ -448,14 +448,18 @@ window.MemberApp = {
       revealStage.style.display = "none";
       pendingStage.style.display = "block";
       matchedBanner.style.display = "none";
-    } else if (!me.has_viewed_draw && me.can_draw_now) {
+    } else if ((!me.has_viewed_draw && me.can_draw_now) || this.replayMode) {
       revealStage.style.display = "block";
       pendingStage.style.display = "none";
-      matchedBanner.style.display = "none";
+      matchedBanner.style.display = this.replayMode && assigned_recipient ? "flex" : "none";
+      this.drawWheelCanvas();
     } else if (assigned_recipient) {
       revealStage.style.display = "none";
       pendingStage.style.display = "none";
       matchedBanner.style.display = "flex";
+    }
+
+    if (assigned_recipient) {
       document.getElementById("matched-recipient-name").textContent = assigned_recipient.age
         ? `${assigned_recipient.name} (Age ${assigned_recipient.age})`
         : assigned_recipient.name;
@@ -482,19 +486,230 @@ window.MemberApp = {
     this.renderRoster(roster);
   },
 
-  async revealDraw() {
+  getWheelCandidates() {
+    const others = (this.state?.roster || []).filter((r) => !r.is_me);
+    if (!others.length) return [{ id: 0, name: "Secret Match" }];
+    if (others.length === 1) {
+      return [others[0], others[0], others[0], others[0]];
+    }
+    if (others.length === 2) {
+      return [others[0], others[1], others[0], others[1]];
+    }
+    return others;
+  },
+
+  drawWheelCanvas() {
+    const canvas = document.getElementById("santa-wheel-canvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const size = canvas.width;
+    const cx = size / 2;
+    const cy = size / 2;
+    const radius = size / 2 - 6;
+
+    const candidates = this.getWheelCandidates();
+    const n = candidates.length;
+    const sliceRad = (2 * Math.PI) / n;
+
+    // Rich Burgundy, Evergreen Pine, Festive Crimson, and Mulled Christmas Gold slices
+    const palette = ["#6E0D25", "#145A32", "#B8142C", "#9E7408", "#4A0718", "#1E7B46"];
+
+    ctx.clearRect(0, 0, size, size);
+
+    for (let i = 0; i < n; i++) {
+      const startAngle = -Math.PI / 2 + i * sliceRad;
+      const endAngle = startAngle + sliceRad;
+
+      let colorIdx = i % palette.length;
+      if (i === n - 1 && colorIdx === 0 && palette.length > 1) {
+        colorIdx = 1;
+      }
+
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, radius, startAngle, endAngle);
+      ctx.closePath();
+      ctx.fillStyle = palette[colorIdx];
+      ctx.fill();
+
+      // Golden spoke divider
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "#FFD54F";
+      ctx.stroke();
+
+      // Festive gold pearl dot on outer rim of each slice
+      const midAngle = startAngle + sliceRad / 2;
+      const dotX = cx + (radius - 14) * Math.cos(startAngle);
+      const dotY = cy + (radius - 14) * Math.sin(startAngle);
+      ctx.beginPath();
+      ctx.arc(dotX, dotY, 4.5, 0, 2 * Math.PI);
+      ctx.fillStyle = "#FFF8E1";
+      ctx.fill();
+
+      // Draw Player Name radially along slice center
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(midAngle);
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#FFFFFF";
+      const fontSize = n > 14 ? 16 : n > 9 ? 20 : 23;
+      ctx.font = `800 ${fontSize}px Nunito, sans-serif`;
+      ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
+      ctx.shadowBlur = 4;
+      const rawName = candidates[i].name || "";
+      const displayLabel = rawName.length > 15 ? rawName.slice(0, 14) + "…" : rawName;
+      ctx.fillText(displayLabel, radius - 30, 0);
+      ctx.restore();
+    }
+  },
+
+  playTickAudio(freq = 520, duration = 0.03) {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!this._audioCtx) this._audioCtx = new AudioCtx();
+      const ctx = this._audioCtx;
+      if (ctx.state === "suspended") ctx.resume();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + duration);
+    } catch (_) {}
+  },
+
+  playWinChime() {
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((f, idx) => {
+      setTimeout(() => this.playTickAudio(f, 0.18), idx * 110);
+    });
+  },
+
+  openWheelReplay() {
+    this.replayMode = true;
+    document.getElementById("wheel-result-callout").style.display = "none";
+    document.getElementById("close-replay-btn").style.display = "inline-flex";
+    const spinBtn = document.getElementById("spin-wheel-btn");
+    if (spinBtn) {
+      spinBtn.disabled = false;
+      spinBtn.textContent = "🎡 Spin the Christmas Wheel!";
+    }
+    this.render();
+    document.getElementById("draw-reveal-stage").scrollIntoView({ behavior: "smooth", block: "center" });
+  },
+
+  hideWheelReplay() {
+    this.replayMode = false;
+    this.render();
+    this.switchTab("giftee");
+  },
+
+  async spinWheelAndReveal() {
+    if (this.isSpinning) return;
+    this.isSpinning = true;
+
+    const spinBtn = document.getElementById("spin-wheel-btn");
+    const pointer = document.getElementById("wheel-pointer");
+    const canvas = document.getElementById("santa-wheel-canvas");
+    const callout = document.getElementById("wheel-result-callout");
+
+    if (callout) callout.style.display = "none";
+    if (spinBtn) {
+      spinBtn.disabled = true;
+      spinBtn.textContent = "🎡 Spinning the Christmas Wheel...";
+    }
+
     const res = await fetch(`/api/member/${encodeURIComponent(this.token)}/reveal`, {
       method: "POST",
     });
     const data = await res.json();
     if (!res.ok) {
+      this.isSpinning = false;
+      if (spinBtn) {
+        spinBtn.disabled = false;
+        spinBtn.textContent = "🎡 Spin the Christmas Wheel!";
+      }
       showToast(data.detail || "Could not draw name.", "error");
       return;
     }
-    showToast(`🎉 You drew ${data.assigned_recipient.name}! Their private wish list is now unlocked for you.`, "success");
-    await this.refresh();
-    await this.refreshMessages();
-    this.switchTab("giftee");
+
+    const winner = data.assigned_recipient;
+    const candidates = this.getWheelCandidates();
+    const n = candidates.length;
+    const sliceDeg = 360 / n;
+
+    // Locate winner slice on the wheel
+    let winnerIdx = candidates.findIndex(
+      (c) => c.id === winner.id || c.name.toLowerCase() === winner.name.toLowerCase()
+    );
+    if (winnerIdx < 0) winnerIdx = 0;
+
+    // Compute exact clockwise rotation so winnerIdx lands dead-center under 12 o'clock pointer
+    const centerDeg = (winnerIdx + 0.5) * sliceDeg;
+    const jitter = (Math.random() - 0.5) * 0.34 * sliceDeg;
+    const desiredMod = (360 - ((centerDeg + jitter) % 360) + 360) % 360;
+
+    this.currentWheelDeg = this.currentWheelDeg || 0;
+    const currentMod = ((this.currentWheelDeg % 360) + 360) % 360;
+    const extraSpins = 7 * 360;
+    const deltaDeg = extraSpins + ((desiredMod - currentMod + 360) % 360);
+    this.currentWheelDeg += deltaDeg;
+
+    if (pointer) pointer.classList.add("ticking");
+    if (canvas) {
+      canvas.style.transition = "transform 5s cubic-bezier(0.14, 0.86, 0.22, 1)";
+      canvas.style.transform = `rotate(${this.currentWheelDeg}deg)`;
+    }
+
+    // Play decelerating wooden wheel ticks
+    const tickSchedule = [120, 250, 390, 540, 700, 880, 1080, 1300, 1550, 1830, 2150, 2520, 2940, 3420, 3960, 4520];
+    tickSchedule.forEach((ms) => {
+      setTimeout(() => {
+        if (this.isSpinning) this.playTickAudio(460 + Math.random() * 80, 0.025);
+      }, ms);
+    });
+
+    setTimeout(async () => {
+      if (pointer) pointer.classList.remove("ticking");
+      this.isSpinning = false;
+
+      if (window.launchChristmasConfetti) window.launchChristmasConfetti();
+      this.playWinChime();
+
+      if (callout) {
+        callout.style.display = "block";
+        document.getElementById("wheel-winner-text").textContent = winner.age
+          ? `🎄 ${winner.name} (Age ${winner.age}) 🎁`
+          : `🎄 ${winner.name} 🎁`;
+      }
+      if (spinBtn) {
+        spinBtn.disabled = false;
+        spinBtn.textContent = "🎡 Spin Again";
+      }
+      document.getElementById("close-replay-btn").style.display = "inline-flex";
+
+      showToast(`🎄 Ho Ho Ho! The Wheel selected ${winner.name}!`, "success");
+
+      // Refresh data while keeping the celebratory wheel visible for a moment before transitioning
+      const wasFirstReveal = !this.replayMode;
+      this.replayMode = true;
+      await this.refresh();
+      await this.refreshMessages();
+      this.switchTab("giftee");
+
+      if (wasFirstReveal) {
+        setTimeout(() => {
+          this.replayMode = false;
+          this.render();
+        }, 2800);
+      }
+    }, 5100);
   },
 
   renderRecipientWishlist(items, recipientName, budgetInr) {

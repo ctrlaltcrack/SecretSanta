@@ -351,8 +351,27 @@ def test_anonymous_qa_and_html_routes():
     assert css_resp.status_code == 200
     assert "@media (max-width: 640px)" in css_resp.text
     assert "@media (max-width: 370px)" in css_resp.text
-    # Verify White + Christmas Red (#c8102e) + Christmas Green (#146b3a) palette
-    assert "#ffffff" in css_resp.text.lower()
-    assert "#c8102e" in css_resp.text.lower()
-    assert "#146b3a" in css_resp.text.lower()
-    assert "#1660f5" not in css_resp.text.lower()  # No old blue primary
+    # Verify Burgundy (#6e0d25), Crimson (#c8102e), Evergreen Pine (#145a32), Gold (#d4af37) & Christmas fonts
+    css_low = css_resp.text.lower()
+    assert "#6e0d25" in css_low
+    assert "#c8102e" in css_low
+    assert "#145a32" in css_low
+    assert "#d4af37" in css_low
+    assert "berkshire swash" in css_low
+    assert "youth-bg-1.jpg" in css_low
+    assert "youth-bg-2.jpg" in css_low
+
+    # Verify both uploaded Salem Fellowship Youth background photos are served cleanly
+    for bg_img in ["/static/img/youth-bg-1.jpg", "/static/img/youth-bg-2.jpg"]:
+        bg_resp = client.get(bg_img)
+        assert bg_resp.status_code == 200
+        assert bg_resp.headers["content-type"] == "image/jpeg"
+
+    # Verify footer phrase removed & Spinning Wheel of Secret Santa present on member portal
+    for p_url in ["/", "/gift-finder", f"/organiser/{info['organiser_token']}", f"/member/{alice_tok}"]:
+        page_text = client.get(p_url).text
+        assert "Strict 1-to-1 Santa Wishlist Privacy" not in page_text
+
+    member_html = client.get(f"/member/{alice_tok}").text
+    assert "santa-wheel-canvas" in member_html
+    assert "spinWheelAndReveal" in member_html
