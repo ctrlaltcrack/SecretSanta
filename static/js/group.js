@@ -512,7 +512,7 @@ window.MemberApp = {
     const sliceRad = (2 * Math.PI) / n;
 
     // Rich Burgundy, Evergreen Pine, Festive Crimson, and Mulled Christmas Gold slices
-    const palette = ["#6E0D25", "#145A32", "#B8142C", "#9E7408", "#4A0718", "#1E7B46"];
+    const palette = ["#C8102E", "#1A7A45", "#9E0C24", "#125C33", "#C8102E", "#1A7A45"];
 
     ctx.clearRect(0, 0, size, size);
 

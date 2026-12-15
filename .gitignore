@@ -9,6 +9,8 @@ __pycache__/
 
 # Virtual environments & env files
 .venv/
+dist/
+*.zip
 venv/
 env/
 .env
