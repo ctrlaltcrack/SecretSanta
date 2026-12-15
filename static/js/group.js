@@ -12,6 +12,18 @@ function priorityLabel(p) {
   return "❤️ Would Love";
 }
 
+function buildWhatsAppDirectUrl(rawPhone, encodedText) {
+  let digits = String(rawPhone || "").replace(/\D/g, "");
+  if (digits.length === 10) {
+    digits = "91" + digits; // Default India (+91) for 10-digit mobile numbers
+  } else if (digits.length === 11 && digits.startsWith("0")) {
+    digits = "91" + digits.slice(1);
+  }
+  return digits.length >= 10
+    ? `https://wa.me/${digits}?text=${encodedText}`
+    : `https://wa.me/?text=${encodedText}`;
+}
+
 // ============================================================================
 // ORGANISER DASHBOARD CONTROLLER
 // ============================================================================
@@ -44,7 +56,7 @@ window.OrganiserApp = {
 
     document.getElementById("org-meta-chips").innerHTML = `
       <span class="meta-chip">📅 ${escHtml(group.celebration_date)}</span>
-      <span class="meta-chip">💰 Budget: ${escHtml(group.budget_formatted)}</span>
+      <span class="meta-chip">💰 Budget: Up to ${escHtml(group.budget_formatted)}</span>
       <span class="meta-chip">👥 ${participants.filter((p) => p.participates).length} Players in Draw</span>
       <span class="meta-chip">${group.is_drawn ? "✅ Names Drawn" : "⏳ Draw Pending"}</span>
     `;
@@ -64,7 +76,7 @@ window.OrganiserApp = {
     listEl.innerHTML = participants
       .map((p) => {
         const fullLink = `${origin}${p.invite_path}`;
-        const plainShareMsg = `🎁 Salem Fellowship Youth Secret Santa!\nHi ${p.name}, you're invited to ${group.title} (${group.celebration_date}, Budget: ${group.budget_formatted}).\n\nOpen your private link to draw a name and create your Private Santa-Only Wish List:\n${fullLink}`;
+        const plainShareMsg = `🎁 Salem Fellowship Youth Secret Santa!\nHi ${p.name}, you're invited to ${group.title} (${group.celebration_date}, Budget: Up to ${group.budget_formatted}).\n\nOpen your private link to draw a name and create your Private Santa-Only Wish List:\n${fullLink}`;
         const waText = encodeURIComponent(plainShareMsg);
         const mailSubject = encodeURIComponent(`🎁 Salem Fellowship Youth Secret Santa — Private Link for ${p.name}`);
         const safeNameJs = escHtml(p.name).replace(/'/g, "\\'");
@@ -80,6 +92,12 @@ window.OrganiserApp = {
           statusHtml = `<span class="status-badge status-pending">✉️ Waiting to Open Link</span>`;
         }
 
+        const waHref = buildWhatsAppDirectUrl(p.whatsapp, waText);
+        const contactParts = [];
+        if (p.age) contactParts.push(`🎂 Age: ${escHtml(p.age)}`);
+        if (p.whatsapp) contactParts.push(`📱 ${escHtml(p.whatsapp)}`);
+        if (p.email) contactParts.push(`📧 ${escHtml(p.email)}`);
+
         return `
           <div class="roster-row">
             <div>
@@ -87,7 +105,12 @@ window.OrganiserApp = {
                 ${escHtml(p.name)}
                 ${p.is_organiser ? '<span style="font-size: 0.75rem; color: var(--primary); margin-left: 6px;">(Organiser)</span>' : ""}
               </div>
-              <div style="margin-top: 5px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              ${
+                contactParts.length
+                  ? `<div style="font-size: 0.81rem; color: var(--text-secondary); margin-top: 3px;">${contactParts.join(" &bull; ")}</div>`
+                  : ""
+              }
+              <div style="margin-top: 6px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                 ${statusHtml}
                 <span style="font-size: 0.78rem; color: var(--text-muted);">🔒 Wish list hidden from organiser &amp; group</span>
               </div>
@@ -109,11 +132,11 @@ window.OrganiserApp = {
                   <button type="button" class="btn btn-outline btn-sm" onclick="OrganiserApp.copyLink('${escHtml(fullLink)}', '${safeNameJs}')">
                     📋 Copy Link
                   </button>
-                  <a href="https://wa.me/?text=${waText}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">
-                    WhatsApp
+                  <a href="${waHref}" target="_blank" rel="noopener" class="btn btn-emerald btn-sm">
+                    💬 WhatsApp
                   </a>
                   <a href="mailto:${escHtml(p.email || "")}?subject=${mailSubject}&body=${waText}" class="btn btn-secondary btn-sm">
-                    Email
+                    ✉️ Email
                   </a>
                 `
                   : ""
@@ -152,7 +175,7 @@ window.OrganiserApp = {
       try {
         await navigator.share({
           title: `🎁 Salem Fellowship Youth Secret Santa — ${g.title}`,
-          text: `Hi ${name}! Open your private Salem Fellowship Youth Secret Santa link for ${g.title} (${g.celebration_date}, Budget: ${g.budget_formatted}):`,
+          text: `Hi ${name}! Open your private Salem Fellowship Youth Secret Santa link for ${g.title} (${g.celebration_date}, Budget: Up to ${g.budget_formatted}):`,
           url,
         });
         return;
@@ -170,25 +193,48 @@ window.OrganiserApp = {
 
   async addParticipant() {
     const nameEl = document.getElementById("new-member-name");
+    const ageEl = document.getElementById("new-member-age");
     const emailEl = document.getElementById("new-member-email");
+    const waEl = document.getElementById("new-member-whatsapp");
+
     const name = nameEl.value.trim();
+    const age = parseInt(ageEl.value, 10);
+    const email = emailEl.value.trim();
+    const whatsapp = waEl.value.trim();
+
     if (!name) {
-      showToast("Enter a participant name.", "error");
+      showToast("Enter the participant's full name.", "error");
       return;
     }
+    if (!age || age < 5 || age > 120) {
+      showToast("Enter a valid age (5–120).", "error");
+      return;
+    }
+    if (!email || !email.includes("@")) {
+      showToast("Enter a valid Mail ID.", "error");
+      return;
+    }
+    if (whatsapp.replace(/\D/g, "").length < 10) {
+      showToast("Enter a valid 10-digit WhatsApp number.", "error");
+      return;
+    }
+
     const res = await fetch(`/api/organiser/${encodeURIComponent(this.token)}/participants`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, email: emailEl.value.trim() || null }),
+      body: JSON.stringify({ name, age, email, whatsapp }),
     });
     const data = await res.json();
     if (!res.ok) {
-      showToast(data.detail || "Could not add member.", "error");
+      const msg = Array.isArray(data.detail) ? data.detail[0]?.msg : data.detail;
+      showToast(msg || "Could not add member.", "error");
       return;
     }
     nameEl.value = "";
+    ageEl.value = "";
     emailEl.value = "";
-    showToast(`Added ${name}! Click 'Draw Names Now' to assign matches.`, "success");
+    waEl.value = "";
+    showToast(`Registered ${name}! Tap 'Draw Names Now' to assign matches.`, "success");
     await this.refresh();
   },
 
@@ -383,7 +429,7 @@ window.MemberApp = {
     document.getElementById("mem-welcome-msg").textContent = group.invitation_message;
     document.getElementById("mem-meta-chips").innerHTML = `
       <span class="meta-chip">📅 ${escHtml(group.celebration_date)}</span>
-      <span class="meta-chip">💰 Budget: ${escHtml(group.budget_formatted)}</span>
+      <span class="meta-chip">💰 Budget: Up to ${escHtml(group.budget_formatted)}</span>
       <span class="meta-chip">👑 Organised by ${escHtml(group.organiser_name)}</span>
     `;
 
@@ -410,7 +456,9 @@ window.MemberApp = {
       revealStage.style.display = "none";
       pendingStage.style.display = "none";
       matchedBanner.style.display = "flex";
-      document.getElementById("matched-recipient-name").textContent = assigned_recipient.name;
+      document.getElementById("matched-recipient-name").textContent = assigned_recipient.age
+        ? `${assigned_recipient.name} (Age ${assigned_recipient.age})`
+        : assigned_recipient.name;
       document.querySelectorAll(".js-recipient-name").forEach((el) => {
         el.textContent = assigned_recipient.name;
       });

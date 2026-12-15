@@ -9,7 +9,7 @@ from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 
 from app.catalog import get_gift_by_id, load_catalog, parse_amazon_url, search_catalog
-from app.database import Base, engine, get_db
+from app.database import Base, engine, ensure_schema_columns, get_db
 from app.derangement import DrawImpossibleError, solve_secret_santa_draw, validate_exclusions_by_index
 from app.models import AnonymousMessage, Exclusion, Group, Participant, WishlistItem
 from app.schemas import (
@@ -26,6 +26,7 @@ from app.schemas import (
 )
 
 Base.metadata.create_all(bind=engine)
+ensure_schema_columns()
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEMPLATES_DIR = os.path.join(BASE_DIR, "templates")
@@ -238,14 +239,35 @@ def api_lookup_previous_group(public_code: str, db: Session = Depends(get_db)):
         "celebration_type": group.celebration_type,
         "budget_inr": group.budget_inr,
         "organiser_name": group.organiser_name,
+        "organiser_age": group.organiser_age,
         "organiser_email": group.organiser_email,
+        "organiser_whatsapp": group.organiser_whatsapp,
         "organiser_participates": group.organiser_participates,
         "participants": [
-            {"name": p.name, "email": p.email, "is_organiser": p.is_organiser}
+            {
+                "name": p.name,
+                "age": p.age,
+                "email": p.email,
+                "whatsapp": p.whatsapp,
+                "is_organiser": p.is_organiser,
+            }
             for p in ordered
         ],
         "previous_draw_exclusions": previous_draw_exclusions,
     }
+
+
+def _validate_contact_fields(label: str, email: str, whatsapp: str) -> Tuple[str, str]:
+    clean_email = (email or "").strip()
+    if "@" not in clean_email or "." not in clean_email.split("@")[-1]:
+        raise HTTPException(status_code=400, detail=f"Please enter a valid Mail ID for {label}.")
+    digits = "".join(ch for ch in (whatsapp or "") if ch.isdigit())
+    if len(digits) < 10 or len(digits) > 15:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Please enter a valid 10-digit WhatsApp number for {label}.",
+        )
+    return clean_email, (whatsapp or "").strip()
 
 
 @app.post("/api/groups")
@@ -253,12 +275,21 @@ def api_create_group(payload: CreateGroupRequest, db: Session = Depends(get_db))
     org_name = payload.organiser_name.strip()
     if not org_name:
         raise HTTPException(status_code=400, detail="Organiser name is required.")
+    org_email, org_whatsapp = _validate_contact_fields(org_name, payload.organiser_email, payload.organiser_whatsapp)
 
-    cleaned_others = [
-        {"name": p.name.strip(), "email": (p.email or "").strip() or None}
-        for p in payload.participants
-        if p.name and p.name.strip()
-    ]
+    cleaned_others = []
+    for p in payload.participants:
+        if p.name and p.name.strip():
+            p_name = p.name.strip()
+            p_email, p_whatsapp = _validate_contact_fields(p_name, p.email, p.whatsapp)
+            cleaned_others.append(
+                {
+                    "name": p_name,
+                    "age": p.age,
+                    "email": p_email,
+                    "whatsapp": p_whatsapp,
+                }
+            )
 
     total_participating = (1 if payload.organiser_participates else 0) + len(cleaned_others)
     if total_participating < 2:
@@ -301,7 +332,9 @@ def api_create_group(payload: CreateGroupRequest, db: Session = Depends(get_db))
         budget_inr=payload.budget_inr,
         invitation_message=default_msg,
         organiser_name=org_name,
-        organiser_email=(payload.organiser_email or "").strip() or None,
+        organiser_age=payload.organiser_age,
+        organiser_email=org_email,
+        organiser_whatsapp=org_whatsapp,
         organiser_participates=payload.organiser_participates,
         is_drawn=False,
     )
@@ -313,7 +346,9 @@ def api_create_group(payload: CreateGroupRequest, db: Session = Depends(get_db))
     org_participant = Participant(
         group_id=group.id,
         name=org_name,
-        email=(payload.organiser_email or "").strip() or None,
+        age=payload.organiser_age,
+        email=org_email,
+        whatsapp=org_whatsapp,
         is_organiser=True,
         participates=payload.organiser_participates,
         access_token=secrets.token_urlsafe(24),
@@ -325,7 +360,9 @@ def api_create_group(payload: CreateGroupRequest, db: Session = Depends(get_db))
         member = Participant(
             group_id=group.id,
             name=other["name"],
+            age=other["age"],
             email=other["email"],
+            whatsapp=other["whatsapp"],
             is_organiser=False,
             participates=True,
             access_token=secrets.token_urlsafe(24),
@@ -393,7 +430,9 @@ def api_get_organiser_dashboard(organiser_token: str, db: Session = Depends(get_
             "budget_formatted": format_inr(group.budget_inr),
             "invitation_message": group.invitation_message,
             "organiser_name": group.organiser_name,
+            "organiser_age": group.organiser_age,
             "organiser_email": group.organiser_email,
+            "organiser_whatsapp": group.organiser_whatsapp,
             "organiser_participates": group.organiser_participates,
             "is_drawn": group.is_drawn,
         },
@@ -401,7 +440,9 @@ def api_get_organiser_dashboard(organiser_token: str, db: Session = Depends(get_
             {
                 "id": p.id,
                 "name": p.name,
+                "age": p.age,
                 "email": p.email,
+                "whatsapp": p.whatsapp,
                 "is_organiser": p.is_organiser,
                 "participates": p.participates,
                 "has_viewed_draw": p.has_viewed_draw,
@@ -450,11 +491,14 @@ def api_organiser_add_participant(
     new_name = payload.name.strip()
     if any(p.name.lower() == new_name.lower() for p in group.participants):
         raise HTTPException(status_code=400, detail=f"A member named '{new_name}' is already in the group.")
+    clean_email, clean_whatsapp = _validate_contact_fields(new_name, payload.email, payload.whatsapp)
 
     member = Participant(
         group_id=group.id,
         name=new_name,
-        email=(payload.email or "").strip() or None,
+        age=payload.age,
+        email=clean_email,
+        whatsapp=clean_whatsapp,
         is_organiser=False,
         participates=True,
         access_token=secrets.token_urlsafe(24),
@@ -559,6 +603,7 @@ def api_get_member_portal(access_token: str, db: Session = Depends(get_db)):
         recipient_payload = {
             "id": my_recipient.id,
             "name": my_recipient.name,
+            "age": my_recipient.age,
         }
         recipient_wishlist_payload = [
             serialize_wishlist_item(item, include_santa_reserved=True)
@@ -637,6 +682,7 @@ def api_reveal_drawn_name(access_token: str, db: Session = Depends(get_db)):
         "assigned_recipient": {
             "id": recipient.id,
             "name": recipient.name,
+            "age": recipient.age,
         },
         "recipient_wishlist": [
             serialize_wishlist_item(item, include_santa_reserved=True)

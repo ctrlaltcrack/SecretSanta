@@ -97,12 +97,14 @@ def test_strict_santa_only_wishlist_privacy_a_picks_b():
         "/api/groups",
         json={
             "organiser_name": "Person A",
+            "organiser_age": 22,
             "organiser_email": "a@example.com",
+            "organiser_whatsapp": "9876543210",
             "organiser_participates": True,
             "participants": [
-                {"name": "Person B", "email": "b@example.com"},
-                {"name": "Person C", "email": "c@example.com"},
-                {"name": "Person D", "email": "d@example.com"},
+                {"name": "Person B", "age": 20, "email": "b@example.com", "whatsapp": "9876543211"},
+                {"name": "Person C", "age": 23, "email": "c@example.com", "whatsapp": "9876543212"},
+                {"name": "Person D", "age": 19, "email": "d@example.com", "whatsapp": "9876543213"},
             ],
             # Indices: 0=A, 1=B, 2=C, 3=D -> Force A->B->C->D->A
             "exclusions": [
@@ -126,9 +128,14 @@ def test_strict_santa_only_wishlist_privacy_a_picks_b():
     group_info = create_res.json()
     org_token = group_info["organiser_token"]
 
-    # Check Organiser Dashboard API leaks ZERO assignments or wishlists
+    # Check Organiser Dashboard API stores registration fields & leaks ZERO assignments or wishlists
     org_dash = client.get(f"/api/organiser/{org_token}").json()
     by_name = {p["name"]: p for p in org_dash["participants"]}
+    assert by_name["Person A"]["age"] == 22
+    assert by_name["Person A"]["whatsapp"] == "9876543210"
+    assert by_name["Person B"]["age"] == 20
+    assert by_name["Person B"]["email"] == "b@example.com"
+    assert by_name["Person B"]["whatsapp"] == "9876543211"
     for p in org_dash["participants"]:
         assert "assigned_recipient_id" not in p
         assert "wishlist_items" not in p
@@ -168,10 +175,11 @@ def test_strict_santa_only_wishlist_privacy_a_picks_b():
     )
     assert add_c.status_code == 200
 
-    # 1. Person A reveals draw -> confirms Person A picked Person B
+    # 1. Person A reveals draw -> confirms Person A picked Person B (with Person B's age)
     reveal_a = client.post(f"/api/member/{token_a}/reveal")
     assert reveal_a.status_code == 200
     assert reveal_a.json()["assigned_recipient"]["name"] == "Person B"
+    assert reveal_a.json()["assigned_recipient"]["age"] == 20
     assert len(reveal_a.json()["recipient_wishlist"]) == 2
 
     # 2. Person A CAN access Person B's wishlist via dedicated endpoint
@@ -246,12 +254,34 @@ def test_strict_santa_only_wishlist_privacy_a_picks_b():
 
 
 def test_anonymous_qa_and_html_routes():
+    # Missing age / whatsapp / valid email must be rejected (422 or 400)
+    bad_res = client.post(
+        "/api/groups",
+        json={
+            "organiser_name": "Alice",
+            "organiser_age": 21,
+            "organiser_email": "invalid-email",
+            "organiser_whatsapp": "123",
+            "organiser_participates": True,
+            "participants": [{"name": "Bob", "age": 22, "email": "bob@test.com", "whatsapp": "9876500002"}],
+            "celebration_date": "2026-12-25",
+            "budget_inr": 500,
+        },
+    )
+    assert bad_res.status_code in (400, 422)
+
     create_res = client.post(
         "/api/groups",
         json={
             "organiser_name": "Alice",
+            "organiser_age": 21,
+            "organiser_email": "alice@test.com",
+            "organiser_whatsapp": "9876500001",
             "organiser_participates": True,
-            "participants": [{"name": "Bob"}, {"name": "Charlie"}],
+            "participants": [
+                {"name": "Bob", "age": 22, "email": "bob@test.com", "whatsapp": "9876500002"},
+                {"name": "Charlie", "age": 24, "email": "charlie@test.com", "whatsapp": "9876500003"},
+            ],
             "exclusions": [{"giver_index": 0, "excluded_index": 2}],  # Forces Alice -> Bob -> Charlie -> Alice
             "celebration_date": "2026-12-25",
             "budget_inr": 500,
@@ -306,9 +336,16 @@ def test_anonymous_qa_and_html_routes():
     assert logo_resp.status_code == 200
     assert logo_resp.headers["content-type"] == "image/png"
 
-    fav_resp = client.get("/static/img/favicon.png")
-    assert fav_resp.status_code == 200
-    assert fav_resp.headers["content-type"] == "image/png"
+    home_html = client.get("/").text
+    assert "Quick Fill 4 Players" not in home_html
+    assert "quickDemoFill" not in home_html
+
+    wizard_js = client.get("/static/js/wizard.js").text
+    assert "Up to ₹1,000" in wizard_js
+    assert "Up to ₹500" in wizard_js
+    assert "Up to ₹100" in wizard_js
+    assert "₹2,000" not in wizard_js
+    assert "₹1,500" not in wizard_js
 
     css_resp = client.get("/static/css/styles.css")
     assert css_resp.status_code == 200

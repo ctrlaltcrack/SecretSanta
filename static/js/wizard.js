@@ -20,11 +20,9 @@ const SUGGESTED_DATES = [
 ];
 
 const BUDGET_PRESETS = [
-  { label: "₹2,000", value: 2000 },
-  { label: "₹1,500", value: 1500 },
-  { label: "₹1,000", value: 1000 },
-  { label: "₹500", value: 500 },
-  { label: "₹200", value: 200 },
+  { label: "Up to ₹1,000", value: 1000 },
+  { label: "Up to ₹500", value: 500 },
+  { label: "Up to ₹100", value: 100 },
   { label: "Other...", value: "custom" },
 ];
 
@@ -36,12 +34,24 @@ function esc(str) {
     .replace(/"/g, "&quot;");
 }
 
+function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+function isValidWhatsApp(phone) {
+  const digits = String(phone || "").replace(/\D/g, "");
+  return digits.length >= 10 && digits.length <= 15;
+}
+
 window.Wizard = {
   currentStep: 1,
   totalSteps: 8,
-  otherParticipants: ["", ""], // Starts with Add name 2, Add name 3
+  otherParticipants: [
+    { name: "", age: "", email: "", whatsapp: "" },
+    { name: "", age: "", email: "", whatsapp: "" },
+  ],
   useExclusions: false,
-  exclusionsMap: {}, // giverIndex -> Set(excludedIndex)
+  exclusionsMap: {},
   editingGiverIndex: null,
   selectedTheme: "Secret Santa",
   selectedDateOption: "Friday, 25 December 2026",
@@ -55,15 +65,42 @@ window.Wizard = {
     this.renderBudgetPills();
   },
 
+  getOrganiserData() {
+    return {
+      name: document.getElementById("organiser-name").value.trim(),
+      age: parseInt(document.getElementById("organiser-age").value, 10),
+      email: document.getElementById("organiser-email").value.trim(),
+      whatsapp: document.getElementById("organiser-whatsapp").value.trim(),
+      participates: document.getElementById("organiser-participates").checked,
+    };
+  },
+
   getAllMembers() {
-    const orgName = document.getElementById("organiser-name").value.trim();
-    const orgParticipates = document.getElementById("organiser-participates").checked;
-    const list = [{ index: 0, name: orgName || "Organiser", participates: orgParticipates, isOrganiser: true }];
+    const org = this.getOrganiserData();
+    const list = [
+      {
+        index: 0,
+        name: org.name || "Organiser",
+        age: org.age || null,
+        email: org.email,
+        whatsapp: org.whatsapp,
+        participates: org.participates,
+        isOrganiser: true,
+      },
+    ];
     let idx = 1;
-    for (const raw of this.otherParticipants) {
-      const nm = raw.trim();
+    for (const p of this.otherParticipants) {
+      const nm = (p.name || "").trim();
       if (nm) {
-        list.push({ index: idx, name: nm, participates: true, isOrganiser: false });
+        list.push({
+          index: idx,
+          name: nm,
+          age: parseInt(p.age, 10) || null,
+          email: (p.email || "").trim(),
+          whatsapp: (p.whatsapp || "").trim(),
+          participates: true,
+          isOrganiser: false,
+        });
         idx++;
       }
     }
@@ -79,11 +116,10 @@ window.Wizard = {
     document.getElementById("wizard-progress").style.width = `${pct}%`;
 
     if (step === 2) {
-      const orgName = document.getElementById("organiser-name").value.trim();
-      const orgPart = document.getElementById("organiser-participates").checked;
-      document.getElementById("step2-org-preview").value = orgPart
-        ? `${orgName} (Organiser — Participating)`
-        : `${orgName} (Organiser — Not in draw)`;
+      const org = this.getOrganiserData();
+      document.getElementById("step2-org-preview").value = `${org.name} • Age ${org.age} • ${org.whatsapp} (${
+        org.participates ? "Participating" : "Not in draw"
+      })`;
       this.renderParticipantInputs();
     } else if (step === 3) {
       this.renderExclusionRows();
@@ -100,27 +136,70 @@ window.Wizard = {
 
   async nextStep() {
     if (this.currentStep === 1) {
-      const orgName = document.getElementById("organiser-name").value.trim();
-      if (!orgName) {
-        showToast("Please enter your name to start.", "error");
+      const org = this.getOrganiserData();
+      if (!org.name) {
+        showToast("Please enter your full name.", "error");
         document.getElementById("organiser-name").focus();
+        return;
+      }
+      if (!org.age || org.age < 5 || org.age > 120) {
+        showToast("Please enter a valid age (5–120).", "error");
+        document.getElementById("organiser-age").focus();
+        return;
+      }
+      if (!isValidWhatsApp(org.whatsapp)) {
+        showToast("Please enter a valid 10-digit WhatsApp number.", "error");
+        document.getElementById("organiser-whatsapp").focus();
+        return;
+      }
+      if (!isValidEmail(org.email)) {
+        showToast("Please enter a valid Mail ID.", "error");
+        document.getElementById("organiser-email").focus();
         return;
       }
     }
 
     if (this.currentStep === 2) {
       this.syncParticipantInputsFromDOM();
+
+      // Validate every non-empty participant card
+      const filledCards = this.otherParticipants.filter(
+        (p) => p.name.trim() || String(p.age).trim() || p.email.trim() || p.whatsapp.trim()
+      );
+      for (let i = 0; i < filledCards.length; i++) {
+        const p = filledCards[i];
+        const label = p.name.trim() || `Member ${i + 2}`;
+        if (!p.name.trim()) {
+          showToast(`Please enter the name for Member ${i + 2}.`, "error");
+          return;
+        }
+        const ageNum = parseInt(p.age, 10);
+        if (!ageNum || ageNum < 5 || ageNum > 120) {
+          showToast(`Please enter a valid age for ${label}.`, "error");
+          return;
+        }
+        if (!isValidWhatsApp(p.whatsapp)) {
+          showToast(`Please enter a valid 10-digit WhatsApp number for ${label}.`, "error");
+          return;
+        }
+        if (!isValidEmail(p.email)) {
+          showToast(`Please enter a valid Mail ID for ${label}.`, "error");
+          return;
+        }
+      }
+
       const members = this.getAllMembers();
       const activeCount = members.filter((m) => m.participates).length;
       if (activeCount < 2) {
-        showToast("Please add at least 2 participating members (3+ recommended for secrecy).", "error");
+        showToast("Please register at least 2 participating members (3+ recommended).", "error");
         return;
       }
+
       const lowerSet = new Set();
       for (const m of members) {
         const low = m.name.toLowerCase();
         if (lowerSet.has(low)) {
-          showToast(`Duplicate name "${m.name}". Please add an initial to distinguish everyone.`, "error");
+          showToast(`Duplicate name "${m.name}". Please add an initial or surname to distinguish members.`, "error");
           return;
         }
         lowerSet.add(low);
@@ -142,7 +221,7 @@ window.Wizard = {
 
     if (this.currentStep === 6 && this.selectedBudgetOption === "custom") {
       const val = parseFloat(document.getElementById("custom-budget-input").value);
-      if (isNaN(val) || val < 0) {
+      if (isNaN(val) || val <= 0) {
         showToast("Please enter a valid gift budget in ₹.", "error");
         return;
       }
@@ -154,40 +233,79 @@ window.Wizard = {
   },
 
   syncParticipantInputsFromDOM() {
-    const inputs = document.querySelectorAll(".js-other-participant");
-    this.otherParticipants = Array.from(inputs).map((inp) => inp.value);
+    const cards = document.querySelectorAll(".js-participant-card");
+    if (!cards.length) return;
+    this.otherParticipants = Array.from(cards).map((card) => ({
+      name: card.querySelector(".js-p-name").value,
+      age: card.querySelector(".js-p-age").value,
+      whatsapp: card.querySelector(".js-p-whatsapp").value,
+      email: card.querySelector(".js-p-email").value,
+    }));
   },
 
   renderParticipantInputs() {
     const container = document.getElementById("participants-container");
     container.innerHTML = "";
-    this.otherParticipants.forEach((val, idx) => {
-      const row = document.createElement("div");
-      row.className = "participant-row";
-      row.innerHTML = `
-        <input
-          type="text"
-          class="input-field js-other-participant"
-          placeholder="Add member ${idx + 2} name"
-          value="${esc(val)}"
-          maxlength="60"
-        />
-        ${
-          this.otherParticipants.length > 2
-            ? `<button type="button" class="icon-btn" title="Remove" onclick="Wizard.removeParticipantInput(${idx})">✕</button>`
-            : ""
-        }
+    this.otherParticipants.forEach((p, idx) => {
+      const card = document.createElement("div");
+      card.className = "participant-reg-card js-participant-card";
+      card.innerHTML = `
+        <div class="participant-reg-header">
+          <span>Member ${idx + 2} Details</span>
+          ${
+            this.otherParticipants.length > 2
+              ? `<button type="button" class="btn btn-danger btn-sm" style="min-height: 28px; padding: 3px 10px; font-size: 0.76rem;" onclick="Wizard.removeParticipantInput(${idx})">✕ Remove</button>`
+              : ""
+          }
+        </div>
+        <div class="participant-reg-grid">
+          <input
+            type="text"
+            class="input-field js-p-name"
+            placeholder="Full Name *"
+            value="${esc(p.name)}"
+            maxlength="60"
+          />
+          <input
+            type="number"
+            class="input-field js-p-age"
+            placeholder="Age *"
+            value="${esc(p.age)}"
+            min="5"
+            max="120"
+            inputmode="numeric"
+          />
+        </div>
+        <div class="participant-reg-grid-bottom">
+          <input
+            type="email"
+            class="input-field js-p-email"
+            placeholder="Mail ID *"
+            value="${esc(p.email)}"
+            maxlength="256"
+          />
+          <input
+            type="tel"
+            class="input-field js-p-whatsapp"
+            placeholder="WhatsApp No. *"
+            value="${esc(p.whatsapp)}"
+            maxlength="20"
+            inputmode="tel"
+          />
+        </div>
       `;
-      container.appendChild(row);
+      container.appendChild(card);
     });
   },
 
   addParticipantInput() {
     this.syncParticipantInputsFromDOM();
-    this.otherParticipants.push("");
+    this.otherParticipants.push({ name: "", age: "", email: "", whatsapp: "" });
     this.renderParticipantInputs();
-    const inputs = document.querySelectorAll(".js-other-participant");
-    if (inputs.length) inputs[inputs.length - 1].focus();
+    const cards = document.querySelectorAll(".js-participant-card");
+    if (cards.length) {
+      cards[cards.length - 1].querySelector(".js-p-name").focus();
+    }
   },
 
   removeParticipantInput(idx) {
@@ -407,22 +525,15 @@ window.Wizard = {
     document.getElementById("review-summary").innerHTML = `
       <div><strong>🎉 Celebration:</strong> ${esc(title)}</div>
       <div><strong>📅 Exchange Date:</strong> ${esc(this.getFinalDateString())}</div>
-      <div><strong>💰 Gift Budget:</strong> ₹${budget.toLocaleString("en-IN")}</div>
-      <div><strong>👥 Players Drawing Names (${activeMembers.length}):</strong> ${esc(activeMembers.map((m) => m.name).join(", "))}</div>
+      <div><strong>💰 Gift Budget:</strong> Up to ₹${budget.toLocaleString("en-IN")}</div>
+      <div><strong>👥 Registered Players (${activeMembers.length}):</strong> ${esc(
+        activeMembers.map((m) => `${m.name} (${m.age})`).join(", ")
+      )}</div>
       <div><strong>🚫 Draw Exclusions:</strong> ${exclCount ? `${exclCount} exclusion rule(s) active` : "None"}</div>
-      <div style="color: var(--emerald); font-weight: 700; margin-top: 4px;">
+      <div style="color: var(--emerald); font-weight: 700; margin-top: 6px;">
         🔒 Privacy Mode: Every player's wish list is visible ONLY to the 1 Secret Santa who picks them!
       </div>
     `;
-  },
-
-  quickDemoFill() {
-    document.getElementById("organiser-name").value = "Person A";
-    document.getElementById("organiser-participates").checked = true;
-    this.otherParticipants = ["Person B", "Person C", "Person D"];
-    this.renderParticipantInputs();
-    showToast("Pre-filled 4 players (Person A, B, C, D)! Click Continue or jump through steps.", "success");
-    this.goToStep(2);
   },
 
   openReuseModal(e) {
@@ -446,16 +557,23 @@ window.Wizard = {
       return;
     }
     const data = await res.json();
-    document.getElementById("organiser-name").value = data.organiser_name;
+    document.getElementById("organiser-name").value = data.organiser_name || "";
+    document.getElementById("organiser-age").value = data.organiser_age || "";
+    document.getElementById("organiser-email").value = data.organiser_email || "";
+    document.getElementById("organiser-whatsapp").value = data.organiser_whatsapp || "";
     document.getElementById("organiser-participates").checked = data.organiser_participates;
-    if (data.organiser_email) {
-      document.getElementById("organiser-email").value = data.organiser_email;
-    }
+
     this.otherParticipants = data.participants
       .filter((p) => !p.is_organiser)
-      .map((p) => p.name);
-    if (this.otherParticipants.length < 2) {
-      while (this.otherParticipants.length < 2) this.otherParticipants.push("");
+      .map((p) => ({
+        name: p.name || "",
+        age: p.age || "",
+        email: p.email || "",
+        whatsapp: p.whatsapp || "",
+      }));
+
+    while (this.otherParticipants.length < 2) {
+      this.otherParticipants.push({ name: "", age: "", email: "", whatsapp: "" });
     }
 
     this.exclusionsMap = {};
@@ -482,22 +600,26 @@ window.Wizard = {
     btn.textContent = "Drawing Secret Santa Names...";
 
     this.syncParticipantInputsFromDOM();
-    const orgName = document.getElementById("organiser-name").value.trim();
-    const orgEmail = document.getElementById("organiser-email").value.trim();
-    const orgPart = document.getElementById("organiser-participates").checked;
+    const org = this.getOrganiserData();
     const others = this.otherParticipants
-      .map((nm) => nm.trim())
-      .filter(Boolean)
-      .map((nm) => ({ name: nm }));
+      .filter((p) => (p.name || "").trim())
+      .map((p) => ({
+        name: p.name.trim(),
+        age: parseInt(p.age, 10),
+        email: p.email.trim(),
+        whatsapp: p.whatsapp.trim(),
+      }));
 
     try {
       const res = await fetch("/api/groups", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          organiser_name: orgName,
-          organiser_email: orgEmail || null,
-          organiser_participates: orgPart,
+          organiser_name: org.name,
+          organiser_age: org.age,
+          organiser_email: org.email,
+          organiser_whatsapp: org.whatsapp,
+          organiser_participates: org.participates,
           participants: others,
           exclusions: this.getExclusionPairsArray(),
           celebration_type: this.selectedTheme,
@@ -511,7 +633,10 @@ window.Wizard = {
       });
       const data = await res.json();
       if (!res.ok) {
-        showToast(data.detail || "Could not create Secret Santa group.", "error");
+        const msg = Array.isArray(data.detail)
+          ? data.detail[0]?.msg || "Please fill all required fields."
+          : data.detail || "Could not create Secret Santa group.";
+        showToast(msg, "error");
         btn.disabled = false;
         btn.textContent = "🎁 Create Group & Draw Names";
         return;

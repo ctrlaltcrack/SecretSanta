@@ -54,11 +54,13 @@
 
       <hr style="border: none; border-top: 1px solid var(--border); margin: 20px 0 16px;" />
 
-      <div style="font-weight: 700; font-size: 0.95rem; margin-bottom: 10px;">+ Add Another Participant</div>
-      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-        <input type="text" id="new-member-name" class="input-field" placeholder="Member name" style="flex: 1 1 180px;" />
-        <input type="email" id="new-member-email" class="input-field" placeholder="Email (optional)" style="flex: 1 1 180px;" />
-        <button type="button" class="btn btn-secondary" style="flex: 1 1 auto;" onclick="OrganiserApp.addParticipant()">Add Member</button>
+      <div style="font-weight: 700; font-size: 0.95rem; margin-bottom: 10px;">+ Register Another Participant</div>
+      <div class="add-member-grid">
+        <input type="text" id="new-member-name" class="input-field" placeholder="Full Name *" />
+        <input type="number" id="new-member-age" class="input-field" placeholder="Age *" min="5" max="120" inputmode="numeric" />
+        <input type="email" id="new-member-email" class="input-field" placeholder="Mail ID *" />
+        <input type="tel" id="new-member-whatsapp" class="input-field" placeholder="WhatsApp No. *" inputmode="tel" />
+        <button type="button" class="btn btn-secondary" onclick="OrganiserApp.addParticipant()">Add Member</button>
       </div>
     </div>
 

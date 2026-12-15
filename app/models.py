@@ -33,7 +33,9 @@ class Group(Base):
     invitation_message = Column(Text, nullable=False, default="")
 
     organiser_name = Column(String(80), nullable=False)
+    organiser_age = Column(Integer, nullable=True)
     organiser_email = Column(String(256), nullable=True)
+    organiser_whatsapp = Column(String(32), nullable=True)
     organiser_participates = Column(Boolean, nullable=False, default=True)
 
     is_drawn = Column(Boolean, nullable=False, default=False)
@@ -63,7 +65,9 @@ class Participant(Base):
     id = Column(Integer, primary_key=True, index=True)
     group_id = Column(Integer, ForeignKey("groups.id", ondelete="CASCADE"), nullable=False, index=True)
     name = Column(String(80), nullable=False)
+    age = Column(Integer, nullable=True)
     email = Column(String(256), nullable=True)
+    whatsapp = Column(String(32), nullable=True)
     is_organiser = Column(Boolean, nullable=False, default=False)
     participates = Column(Boolean, nullable=False, default=True)
 

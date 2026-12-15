@@ -572,7 +572,62 @@ a:hover {
   color: var(--crimson);
 }
 
-/* Participant Input Rows */
+/* Participant Registration Cards */
+.participant-reg-card {
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  margin-bottom: 12px;
+}
+
+.participant-reg-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-weight: 800;
+  font-size: 0.88rem;
+  color: var(--emerald);
+}
+
+.participant-reg-grid {
+  display: grid;
+  grid-template-columns: 1.6fr 0.7fr;
+  gap: 9px;
+}
+
+.participant-reg-grid-bottom {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 9px;
+  margin-top: 9px;
+}
+
+.add-member-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 0.6fr 1.3fr 1.1fr auto;
+  gap: 10px;
+  align-items: center;
+}
+
+@media (max-width: 920px) {
+  .add-member-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .add-member-grid > button {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 520px) {
+  .participant-reg-grid,
+  .participant-reg-grid-bottom,
+  .add-member-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .participant-row {
   display: flex;
   align-items: center;
