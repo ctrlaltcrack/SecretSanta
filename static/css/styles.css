@@ -1880,17 +1880,14 @@ a:hover {
 }
 
 /* ==========================================================================
-   VERSION ALPHA — BALANCED CHRISTMAS PALETTE
-   ~45% Christmas Red  |  ~45% Holly Green  |  ~10% Snow White
-   (Appended overrides: equal red/green weight + white candy-cane trims)
+   VERSION BETA — RED / GREEN / WHITE HEADER & FOOTER ONLY
+   (Body keeps the original burgundy Christmas theme)
    ========================================================================== */
 :root {
   --xmas-red: #c8102e;
   --xmas-red-deep: #9e0c24;
   --xmas-green: #1a7a45;
   --xmas-green-deep: #125c33;
-  --snow: #ffffff;
-
   --candy-stripe: repeating-linear-gradient(
     90deg,
     #c8102e 0 22px,
@@ -1900,14 +1897,6 @@ a:hover {
   );
 }
 
-/* Background tint: red on one side, green on the other, so neither dominates */
-.christmas-bg-vignette {
-  background:
-    linear-gradient(115deg, rgba(158, 12, 36, 0.52) 0%, rgba(30, 10, 14, 0.38) 46%, rgba(18, 92, 51, 0.55) 100%),
-    radial-gradient(circle at 50% 30%, rgba(0, 0, 0, 0) 0%, rgba(10, 20, 14, 0.42) 100%);
-}
-
-/* Header: half red / half green with a white candy-cane stripe */
 .site-header {
   background: linear-gradient(100deg, rgba(158, 12, 36, 0.97) 0%, rgba(158, 12, 36, 0.94) 45%, rgba(18, 92, 51, 0.94) 55%, rgba(18, 92, 51, 0.97) 100%);
   border-bottom: none;
@@ -1919,72 +1908,6 @@ a:hover {
   height: 6px;
   background: var(--candy-stripe);
   background-size: 60px 6px;
-}
-
-/* Hero info glass: red -> green balance */
-.hero-header {
-  background: linear-gradient(120deg, rgba(158, 12, 36, 0.62) 0%, rgba(158, 12, 36, 0.5) 40%, rgba(18, 92, 51, 0.52) 60%, rgba(18, 92, 51, 0.64) 100%);
-  border: 1.5px solid rgba(255, 255, 255, 0.55);
-}
-
-/* Registration glass card: mirrored (green -> red) so both pages feel balanced */
-.card.glass-wizard-card {
-  background: linear-gradient(120deg, rgba(18, 92, 51, 0.62) 0%, rgba(18, 92, 51, 0.5) 40%, rgba(158, 12, 36, 0.5) 60%, rgba(158, 12, 36, 0.62) 100%);
-  border: 1.5px solid rgba(255, 255, 255, 0.55);
-  border-top: 5px solid transparent;
-  border-image: var(--candy-stripe) 5 / 5px 0 0 0 / 0 stretch;
-}
-
-.glass-wizard-card .form-label {
-  color: #ffffff;
-}
-
-.glass-wizard-card .choice-pill.active {
-  background: linear-gradient(135deg, rgba(26, 122, 69, 0.95) 0%, rgba(18, 92, 51, 0.95) 100%);
-  border-color: #ffffff;
-  color: #ffffff;
-}
-
-/* White candy-cane top edge on all white content cards (the "10% white") */
-.card {
-  border-top: 5px solid transparent;
-  border-image: var(--candy-stripe) 5 / 5px 0 0 0 / 0 stretch;
-  background: rgba(255, 255, 255, 0.95);
-}
-
-.card-title {
-  color: var(--xmas-red-deep);
-}
-
-/* Alternate heading colour by column for visual balance */
-.two-col-layout > div:last-child .card-title,
-.portal-two-col > .card:last-child .card-title {
-  color: var(--xmas-green-deep);
-}
-
-/* Buttons: red primary, green secondary-primary, gold accent kept small */
-.btn-primary {
-  background: linear-gradient(135deg, var(--xmas-red) 0%, var(--xmas-red-deep) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.6);
-}
-
-.btn-primary:hover {
-  background: linear-gradient(135deg, var(--xmas-red-deep) 0%, #7a0a1c 100%);
-}
-
-.btn-emerald {
-  background: linear-gradient(135deg, var(--xmas-green) 0%, var(--xmas-green-deep) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.6);
-}
-
-.btn-outline {
-  color: var(--xmas-green-deep);
-  border-color: rgba(26, 122, 69, 0.45);
-}
-
-.btn-outline:hover {
-  background: #e8f5ed;
-  color: var(--xmas-green-deep);
 }
 
 .nav-pill {
@@ -1999,53 +1922,6 @@ a:hover {
   border-color: #ffffff;
 }
 
-/* Tabs: active tab red, hover green, white track */
-.tab-btn.active {
-  background: linear-gradient(135deg, var(--xmas-red) 0%, var(--xmas-red-deep) 100%);
-}
-
-.cat-chip.active {
-  background: var(--xmas-green);
-  border-color: #ffffff;
-  color: #ffffff;
-}
-
-.progress-fill {
-  background: linear-gradient(90deg, var(--xmas-red) 0%, var(--xmas-red) 45%, #ffffff 50%, var(--xmas-green) 55%, var(--xmas-green) 100%);
-}
-
-.privacy-highlight-pill {
-  background: linear-gradient(90deg, rgba(158, 12, 36, 0.92) 0%, rgba(18, 92, 51, 0.92) 100%);
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.7);
-}
-
-.portal-header-card {
-  border-left: 7px solid var(--xmas-red);
-  border-right: 7px solid var(--xmas-green);
-}
-
-.portal-header-card h1 {
-  color: var(--xmas-red-deep);
-}
-
-/* Spin stage + matched banner: split red/green */
-.draw-stage {
-  background: linear-gradient(120deg, rgba(158, 12, 36, 0.96) 0%, rgba(158, 12, 36, 0.88) 42%, rgba(18, 92, 51, 0.9) 58%, rgba(18, 92, 51, 0.96) 100%);
-  border: 2.5px solid #ffffff;
-}
-
-.matched-banner {
-  background: linear-gradient(120deg, var(--xmas-red-deep) 0%, var(--xmas-red) 45%, var(--xmas-green) 55%, var(--xmas-green-deep) 100%);
-  border: 2px solid #ffffff;
-}
-
-.modal-panel {
-  border: 2px solid #ffffff;
-  border-top: 6px solid var(--xmas-red);
-}
-
-/* Footer: red/green split with white candy-cane top */
 .site-footer {
   background: linear-gradient(100deg, rgba(158, 12, 36, 0.97) 0%, rgba(158, 12, 36, 0.94) 45%, rgba(18, 92, 51, 0.94) 55%, rgba(18, 92, 51, 0.97) 100%);
   border-top: none;
@@ -2064,17 +1940,8 @@ a:hover {
   background-size: 60px 6px;
 }
 
-/* Gift card accents */
-.gift-card:hover {
-  border-color: var(--xmas-green);
-}
-
-.gift-price {
-  color: var(--xmas-green-deep);
-}
-
 /* ==========================================================================
-   VERSION ALPHA — MOBILE POLISH (phones 320px - 640px)
+   VERSION BETA — MOBILE POLISH (phones 320px - 640px)
    ========================================================================== */
 html, body {
   max-width: 100%;
