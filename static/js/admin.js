@@ -78,10 +78,10 @@ window.AdminApp = {
 
     if (!filtered.length) {
       grid.innerHTML = `
-        <div style="grid-column: 1 / -1; text-align: center; padding: 28px 16px; background: var(--surface-muted); border-radius: 14px;">
+        <div style="grid-column: 1 / -1; text-align: center; padding: 28px 16px; background: rgba(255, 255, 255, 0.1); border: 1px dashed rgba(255, 213, 79, 0.45); border-radius: 14px; color: #ffffff;">
           <div style="font-size: 2rem; margin-bottom: 6px;">🎄</div>
-          <div style="font-weight: 800; margin-bottom: 6px;">No Secret Santa groups here yet!</div>
-          <div style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 14px;">
+          <div style="font-weight: 800; margin-bottom: 6px; color: #ffffff;">No Secret Santa groups here yet!</div>
+          <div style="font-size: 0.88rem; color: #fff6e5; margin-bottom: 14px;">
             Create your <strong>Boys Santa Group</strong> and <strong>Girls Santa Group</strong> using the buttons above.
           </div>
           <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
@@ -96,24 +96,24 @@ window.AdminApp = {
     grid.innerHTML = filtered
       .map((g) => {
         const isSelected = g.id === this.selectedGroupId;
-        const borderCol = isSelected ? "var(--crimson)" : "var(--border)";
-        const bgCol = isSelected ? "var(--burgundy-soft)" : "#ffffff";
+        const borderCol = isSelected ? "var(--gold-bright)" : "rgba(255, 213, 79, 0.35)";
+        const bgCol = isSelected ? "rgba(110, 13, 37, 0.52)" : "rgba(255, 255, 255, 0.12)";
         return `
           <div
-            style="background: ${bgCol}; border: 2px solid ${borderCol}; border-radius: 16px; padding: 15px; cursor: pointer; display: flex; flex-direction: column; gap: 8px; transition: all 0.15s ease;"
+            style="background: ${bgCol}; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border: 2px solid ${borderCol}; border-radius: 16px; padding: 15px; cursor: pointer; display: flex; flex-direction: column; gap: 8px; transition: all 0.15s ease; color: #ffffff;"
             onclick="AdminApp.selectGroup(${g.id})"
           >
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
               <span class="status-badge ${g.group_category === "girls" ? "status-pending" : "status-unlocked"}">${catLabel(g.group_category)}</span>
-              <span style="font-size: 0.76rem; font-weight: 800; color: var(--text-muted);">${g.is_drawn ? "✅ Drawn" : "⏳ Pending"}</span>
+              <span style="font-size: 0.76rem; font-weight: 800; color: var(--gold-bright);">${g.is_drawn ? "✅ Drawn" : "⏳ Pending"}</span>
             </div>
-            <div style="font-weight: 800; font-size: 1.02rem; color: var(--burgundy-deep);">${escAdm(g.title)}</div>
-            <div style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.45;">
+            <div style="font-weight: 800; font-size: 1.02rem; color: #ffffff;">${escAdm(g.title)}</div>
+            <div style="font-size: 0.82rem; color: #fff6e5; line-height: 1.45;">
               📅 ${escAdm(g.celebration_date)} &bull; 💰 Up to ${escAdm(g.budget_formatted)}<br/>
               👥 ${g.member_count} Players &bull; 🎡 ${g.revealed_count}/${g.member_count} Spun &bull; 🎁 ${g.total_wishlist_items} Opted Gifts
             </div>
             <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; padding-top: 6px;">
-              <span style="font-size: 0.82rem; font-weight: 800; color: var(--crimson);">
+              <span style="font-size: 0.82rem; font-weight: 800; color: var(--gold-bright);">
                 ${isSelected ? "👁️ Viewing Details" : "Inspect Pairings & Gifts →"}
               </span>
             </div>
@@ -176,26 +176,26 @@ window.AdminApp = {
         const safeName = escAdm(p.name).replace(/'/g, "\\'");
 
         const pickedHtml = p.picked_recipient
-          ? `<strong style="color: var(--emerald);">${escAdm(p.name)} &rarr; picked &rarr; ${escAdm(p.picked_recipient.name)}</strong>`
-          : `<span style="color: var(--text-muted);">Not drawn yet</span>`;
+          ? `<strong style="color: #7ef2a6;">${escAdm(p.name)} &rarr; picked &rarr; ${escAdm(p.picked_recipient.name)}</strong>`
+          : `<span style="color: rgba(255, 246, 229, 0.72);">Not drawn yet</span>`;
 
         const pickedByHtml = p.picked_by
-          ? `<strong style="color: var(--burgundy);">${escAdm(p.picked_by.name)} &rarr; picked &rarr; ${escAdm(p.name)}</strong>`
-          : `<span style="color: var(--text-muted);">Not drawn yet</span>`;
+          ? `<strong style="color: var(--gold-bright);">${escAdm(p.picked_by.name)} &rarr; picked &rarr; ${escAdm(p.name)}</strong>`
+          : `<span style="color: rgba(255, 246, 229, 0.72);">Not drawn yet</span>`;
 
         const giftsHtml =
           p.wishlist_items && p.wishlist_items.length
             ? p.wishlist_items
                 .map(
                   (it) => `
-                  <div style="display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; margin-top: 6px;">
-                    <img src="${escAdm(it.image_url || window.FALLBACK_GIFT_SVG)}" alt="" style="width: 44px; height: 44px; object-fit: contain; border-radius: 6px; flex-shrink: 0;" onerror="this.src=window.FALLBACK_GIFT_SVG" />
+                  <div style="display: flex; align-items: center; gap: 10px; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 213, 79, 0.35); border-radius: 10px; padding: 8px 10px; margin-top: 6px; color: #ffffff;">
+                    <img src="${escAdm(it.image_url || window.FALLBACK_GIFT_SVG)}" alt="" style="width: 44px; height: 44px; object-fit: contain; border-radius: 6px; flex-shrink: 0; background: #fff; padding: 2px;" onerror="this.src=window.FALLBACK_GIFT_SVG" />
                     <div style="flex: 1; min-width: 0;">
-                      <div style="font-weight: 700; font-size: 0.85rem; line-height: 1.3;">${escAdm(it.title)}</div>
-                      <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 2px;">
-                        ${it.price_formatted ? `<strong style="color: var(--emerald);">${escAdm(it.price_formatted)}</strong> &bull; ` : ""}
+                      <div style="font-weight: 700; font-size: 0.85rem; line-height: 1.3; color: #ffffff;">${escAdm(it.title)}</div>
+                      <div style="font-size: 0.78rem; color: #fff6e5; margin-top: 2px;">
+                        ${it.price_formatted ? `<strong style="color: #7ef2a6;">${escAdm(it.price_formatted)}</strong> &bull; ` : ""}
                         ${it.priority === "must_have" ? "⭐ Must Have" : it.priority === "nice_to_have" ? "✨ Nice to Have" : "❤️ Would Love"}
-                        ${it.santa_private_reserved ? ` &bull; <strong style="color: var(--emerald);">✓ Marked Buying by ${escAdm(p.picked_by ? p.picked_by.name : "Santa")}</strong>` : ""}
+                        ${it.santa_private_reserved ? ` &bull; <strong style="color: #7ef2a6;">✓ Marked Buying by ${escAdm(p.picked_by ? p.picked_by.name : "Santa")}</strong>` : ""}
                         ${it.note ? ` &bull; Note: "${escAdm(it.note)}"` : ""}
                       </div>
                     </div>
@@ -208,20 +208,20 @@ window.AdminApp = {
                 `
                 )
                 .join("")
-            : `<div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">No gifts added to wish list yet.</div>`;
+            : `<div style="font-size: 0.82rem; color: rgba(255, 246, 229, 0.75); margin-top: 4px;">No gifts added to wish list yet.</div>`;
 
         return `
-          <div style="background: var(--surface-muted); border: 1.5px solid var(--border); border-left: 5px solid var(--burgundy); border-radius: 16px; padding: 15px 16px; margin-bottom: 14px;">
+          <div style="background: rgba(255, 255, 255, 0.11); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border: 1.5px solid rgba(255, 213, 79, 0.35); border-left: 5px solid var(--gold-bright); border-radius: 16px; padding: 15px 16px; margin-bottom: 14px; color: #ffffff;">
             <div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px;">
               <div>
-                <div style="font-weight: 800; font-size: 1.04rem; color: var(--burgundy-deep);">
+                <div style="font-weight: 800; font-size: 1.04rem; color: #ffffff;">
                   ${escAdm(p.name)}
-                  ${p.age ? `<span style="font-size: 0.8rem; color: var(--text-secondary); font-weight: 700;">(Age ${p.age})</span>` : ""}
+                  ${p.age ? `<span style="font-size: 0.8rem; color: #fff6e5; font-weight: 700;">(Age ${p.age})</span>` : ""}
                   <span class="status-badge ${p.has_viewed_draw ? "status-unlocked" : "status-pending"}" style="margin-left: 6px;">
                     ${p.has_viewed_draw ? "🎡 Spun & Revealed" : "⏳ Pending Spin"}
                   </span>
                 </div>
-                <div style="font-size: 0.83rem; color: var(--text-secondary); margin-top: 4px;">
+                <div style="font-size: 0.83rem; color: #fff6e5; margin-top: 4px;">
                   📱 WhatsApp: <strong>${escAdm(p.whatsapp || "—")}</strong> &bull;
                   📧 Mail ID: <strong>${escAdm(p.email || "—")}</strong>
                 </div>
@@ -236,14 +236,14 @@ window.AdminApp = {
             </div>
 
             <!-- Drawer & Picker Relationship Box -->
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; background: #ffffff; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-top: 10px; font-size: 0.86rem;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; background: rgba(24, 6, 12, 0.42); border: 1px solid rgba(255, 213, 79, 0.38); border-radius: 12px; padding: 10px 12px; margin-top: 10px; font-size: 0.86rem; color: #ffffff;">
               <div>🎁 <strong>Drawer &rarr; Picker (Gives gift to):</strong><br/>${pickedHtml}</div>
               <div>🎅 <strong>Picked By (Secret Santa for ${escAdm(p.name)}):</strong><br/>${pickedByHtml}</div>
             </div>
 
             <!-- Opted Gifts Section -->
             <div style="margin-top: 10px;">
-              <div style="font-size: 0.83rem; font-weight: 800; color: var(--burgundy-deep);">
+              <div style="font-size: 0.83rem; font-weight: 800; color: var(--gold-bright);">
                 🛍️ Opted Wish List Gifts for ${escAdm(p.name)} (${(p.wishlist_items || []).length}):
               </div>
               ${giftsHtml}

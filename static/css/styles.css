@@ -2083,3 +2083,80 @@ img, canvas, svg {
     padding: 11px 12px;
   }
 }
+
+/* ==========================================================================
+   TRANSPARENT GLASS STYLING FOR ADMIN HUB & ADMIN MODALS
+   ========================================================================== */
+#admin-app .portal-header-card.glass-wizard-card,
+.modal-panel.admin-glass-modal.glass-wizard-card {
+  background: linear-gradient(180deg, rgba(74, 7, 24, 0.68) 0%, rgba(20, 58, 32, 0.56) 100%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1.5px solid rgba(212, 175, 55, 0.48);
+  border-top: 1.5px solid rgba(255, 213, 79, 0.62);
+  box-shadow: 0 14px 36px rgba(18, 2, 7, 0.35);
+  color: #ffffff;
+}
+
+#admin-app .portal-header-card.glass-wizard-card h1 {
+  color: #ffffff;
+  text-shadow: 0 2px 10px rgba(35, 3, 10, 0.7);
+}
+
+#admin-app .admin-hero-desc {
+  color: #fff6e5;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+}
+
+#admin-app .cat-chip {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff6e5;
+  border-color: rgba(255, 213, 79, 0.42);
+}
+
+#admin-app .cat-chip.active,
+#admin-app .cat-chip:hover {
+  background: var(--gold);
+  color: var(--burgundy-deep);
+  border-color: var(--gold-bright);
+}
+
+#admin-app .meta-chip {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff6e5;
+  border-color: rgba(255, 213, 79, 0.42);
+}
+
+#admin-app .btn-outline,
+.admin-glass-modal .btn-outline {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff8e7;
+  border-color: rgba(255, 213, 79, 0.55);
+}
+
+#admin-app .btn-outline:hover,
+.admin-glass-modal .btn-outline:hover {
+  background: var(--gold);
+  color: var(--burgundy-deep);
+  border-color: var(--gold-bright);
+}
+
+#admin-app .btn-secondary,
+.admin-glass-modal .btn-secondary {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+.admin-glass-modal .choice-pill {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  border-color: rgba(255, 213, 79, 0.45);
+}
+
+.admin-glass-modal .choice-pill.active,
+.admin-glass-modal .choice-pill:hover {
+  background: var(--gold);
+  color: var(--burgundy-deep);
+  border-color: var(--gold-bright);
+}
