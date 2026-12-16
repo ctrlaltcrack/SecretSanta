@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Login — Salem Fellowship Youth Secret Santa{% endblock %}
+
+{% block content %}
+<div class="wizard-shell" style="max-width: 470px; margin-top: 12px;">
+  <div class="hero-header">
+    <div class="hero-logo-wrap">
+      <img
+        src="/static/img/salem-fellowship-logo.png"
+        alt="Salem Fellowship Youth Logo"
+        class="hero-logo-img js-salem-logo"
+      />
+    </div>
+    <div class="privacy-highlight-pill">👑 Authorized Admin Access Only</div>
+    <h1>Admin Login</h1>
+    <p>Sign in to manage your <strong>Boys Santa Group</strong> &amp; <strong>Girls Santa Group</strong> and inspect all matches, contacts &amp; gifts.</p>
+  </div>
+
+  <div class="card glass-wizard-card">
+    <form id="admin-login-form" onsubmit="submitAdminLogin(event)">
+      <div class="form-group">
+        <label class="form-label">Admin Username</label>
+        <input
+          type="text"
+          id="admin-username"
+          class="input-field"
+          placeholder="Enter admin username"
+          autocomplete="username"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Admin Password</label>
+        <input
+          type="password"
+          id="admin-password"
+          class="input-field"
+          placeholder="Enter admin password"
+          autocomplete="current-password"
+          required
+        />
+      </div>
+
+      <button type="submit" id="admin-login-btn" class="btn btn-gold btn-block" style="margin-top: 8px;">
+        🔐 Sign In to Admin Dashboard &rarr;
+      </button>
+    </form>
+
+    <hr class="glass-divider" />
+    <div style="text-align: center; font-size: 0.85rem; color: #fff3db;">
+      <a href="/" class="gold-link">&larr; Back to Youth Member Home</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  async function submitAdminLogin(e) {
+    e.preventDefault();
+    const btn = document.getElementById("admin-login-btn");
+    const username = document.getElementById("admin-username").value.trim();
+    const password = document.getElementById("admin-password").value;
+
+    btn.disabled = true;
+    btn.textContent = "Signing in...";
+
+    try {
+      const res = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.detail || "Invalid admin credentials.", "error");
+        btn.disabled = false;
+        btn.textContent = "🔐 Sign In to Admin Dashboard →";
+        return;
+      }
+      window.location.href = data.redirect_url || "/admin";
+    } catch (_) {
+      showToast("Network error while logging in.", "error");
+      btn.disabled = false;
+      btn.textContent = "🔐 Sign In to Admin Dashboard →";
+    }
+  }
+</script>
+{% endblock %}

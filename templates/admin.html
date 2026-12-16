@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard — Salem Fellowship Youth Secret Santa{% endblock %}
+
+{% block content %}
+<div id="admin-app">
+  <!-- Admin Top Header -->
+  <div class="portal-header-card">
+    <div>
+      <div class="privacy-highlight-pill">👑 Super-Admin Control Center &bull; Logged in as <strong>{{ admin_username }}</strong></div>
+      <h1 style="margin: 4px 0 6px; font-size: 1.85rem;">Salem Fellowship Youth &mdash; Admin Hub</h1>
+      <div style="color: var(--text-secondary); font-size: 0.94rem; max-width: 660px;">
+        Create and manage your <strong>Boys Santa Group</strong> &amp; <strong>Girls Santa Group</strong>, inspect who picked whom (<strong>Drawer &rarr; Picker</strong>), view all member contacts &amp; login links, and check every opted wish list gift.
+      </div>
+    </div>
+    <div class="portal-header-actions" style="flex-direction: row; flex-wrap: wrap; justify-content: flex-end;">
+      <button type="button" class="btn btn-primary btn-sm" onclick="AdminApp.openCreateModal('boys')">
+        👦 + New Boys Santa Group
+      </button>
+      <button type="button" class="btn btn-emerald btn-sm" onclick="AdminApp.openCreateModal('girls')">
+        👧 + New Girls Santa Group
+      </button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="AdminApp.openPasswordModal()">
+        🔑 Password
+      </button>
+      <button type="button" class="btn btn-danger btn-sm" onclick="AdminApp.logout()">
+        🚪 Logout
+      </button>
+    </div>
+  </div>
+
+  <!-- Saved Groups Shelf -->
+  <div class="card" style="margin-bottom: 22px;">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px;">
+      <div>
+        <div class="card-title">🎄 Your Secret Santa Groups</div>
+        <div class="card-subtitle" style="margin-bottom: 0;">
+          All your saved Boys &amp; Girls groups stay here every time you log in. Tap any group to inspect all pairings &amp; gifts.
+        </div>
+      </div>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+        <button type="button" class="cat-chip active" data-filter="all" onclick="AdminApp.setCategoryFilter('all')">
+          All (<span id="count-all">0</span>)
+        </button>
+        <button type="button" class="cat-chip" data-filter="boys" onclick="AdminApp.setCategoryFilter('boys')">
+          👦 Boys Group (<span id="count-boys">0</span>)
+        </button>
+        <button type="button" class="cat-chip" data-filter="girls" onclick="AdminApp.setCategoryFilter('girls')">
+          👧 Girls Group (<span id="count-girls">0</span>)
+        </button>
+      </div>
+    </div>
+
+    <div id="admin-groups-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px;"></div>
+  </div>
+
+  <!-- Selected Group Master Oversight Section -->
+  <div id="admin-group-detail" style="display: none;">
+    <div class="card" style="margin-bottom: 22px;">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 16px;">
+        <div>
+          <div id="detail-category-badge" class="status-badge status-unlocked" style="margin-bottom: 6px;">Group</div>
+          <div id="detail-group-title" class="card-title" style="font-size: 1.65rem;">Group Title</div>
+          <div id="detail-group-meta" class="meta-chips"></div>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="AdminApp.drawSelectedGroup()">
+            🎲 Draw / Redraw Names
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="AdminApp.openEditGroupModal()">
+            ✏️ Edit Details
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="AdminApp.openExclusionsModal()">
+            ⚙️ Exclusions
+          </button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="AdminApp.deleteSelectedGroup()">
+            🗑️ Delete Group
+          </button>
+        </div>
+      </div>
+
+      <!-- Super-Admin Drawer -> Picker Chain Banner -->
+      <div id="admin-chain-banner" class="matched-banner" style="margin-bottom: 18px; display: none;">
+        <div style="width: 100%;">
+          <div style="font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gold-bright);">
+            👑 Super-Admin Master Pairing Map (Who Picked Whom — Drawer &rarr; Picker)
+          </div>
+          <div id="admin-draw-chains" style="font-size: 1.08rem; font-weight: 800; margin-top: 8px; line-height: 1.65; word-break: break-word;"></div>
+        </div>
+      </div>
+
+      <div id="admin-redraw-alert" style="display: none; background: var(--crimson-soft); color: var(--crimson); border: 1px solid rgba(200, 16, 46, 0.28); padding: 12px 16px; border-radius: 12px; font-weight: 700; font-size: 0.9rem; margin-bottom: 16px;">
+        ⚠️ Members changed! Tap <strong>"🎲 Draw / Redraw Names"</strong> above so every member gets assigned a Secret Santa match.
+      </div>
+
+      <div class="card-title" style="font-size: 1.32rem; margin-bottom: 12px;">
+        👥 All Members, Logins, Drawer &rarr; Picker Matches &amp; Opted Gifts
+      </div>
+
+      <div id="admin-members-oversight"></div>
+
+      <hr style="border: none; border-top: 1px solid var(--border); margin: 22px 0 16px;" />
+
+      <div style="font-weight: 800; font-size: 0.96rem; margin-bottom: 10px; color: var(--burgundy);">
+        + Register New Member into This Group
+      </div>
+      <div class="add-member-grid">
+        <input type="text" id="admin-add-name" class="input-field" placeholder="Full Name *" />
+        <input type="number" id="admin-add-age" class="input-field" placeholder="Age *" min="5" max="120" inputmode="numeric" />
+        <input type="email" id="admin-add-email" class="input-field" placeholder="Mail ID *" />
+        <input type="tel" id="admin-add-whatsapp" class="input-field" placeholder="WhatsApp No. *" inputmode="tel" />
+        <button type="button" class="btn btn-emerald" onclick="AdminApp.addParticipant()">+ Add Member</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 1: Create New Boys / Girls Santa Group -->
+<div id="admin-create-modal" class="modal-backdrop">
+  <div class="modal-panel modal-wide">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px;">
+      <div>
+        <div class="card-title" style="margin-bottom: 2px;">🎄 Create Secret Santa Group</div>
+        <div class="card-subtitle" style="margin-bottom: 0;">Set up a Boys Santa Group or Girls Santa Group with all member details.</div>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="AdminApp.closeCreateModal()">✕ Close</button>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Select Santa Group Category *</label>
+      <div class="pill-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+        <button type="button" class="choice-pill active" data-create-cat="boys" onclick="AdminApp.selectCreateCategory('boys')">
+          <span>👦 Boys Group</span><span>✓</span>
+        </button>
+        <button type="button" class="choice-pill" data-create-cat="girls" onclick="AdminApp.selectCreateCategory('girls')">
+          <span>👧 Girls Group</span><span></span>
+        </button>
+        <button type="button" class="choice-pill" data-create-cat="general" onclick="AdminApp.selectCreateCategory('general')">
+          <span>🎄 Custom Group</span><span></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="form-two-col">
+      <div class="form-group">
+        <label class="form-label">Group Title *</label>
+        <input type="text" id="create-group-title" class="input-field" value="Salem Fellowship Youth — Boys Secret Santa" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Celebration Date *</label>
+        <input type="text" id="create-group-date" class="input-field" value="Friday, 25 December 2026" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Gift Budget *</label>
+      <div class="pill-grid" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
+        <button type="button" class="choice-pill active" data-create-budget="1000" onclick="AdminApp.selectCreateBudget(1000)">Up to ₹1,000</button>
+        <button type="button" class="choice-pill" data-create-budget="500" onclick="AdminApp.selectCreateBudget(500)">Up to ₹500</button>
+        <button type="button" class="choice-pill" data-create-budget="100" onclick="AdminApp.selectCreateBudget(100)">Up to ₹100</button>
+        <button type="button" class="choice-pill" data-create-budget="custom" onclick="AdminApp.selectCreateBudget('custom')">Other...</button>
+      </div>
+      <input type="number" id="create-custom-budget" class="input-field" placeholder="Enter custom budget in ₹" min="10" step="10" style="display: none; margin-top: 8px;" />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Welcome Message</label>
+      <textarea id="create-group-message" class="textarea-field" rows="2">✨ Welcome to Salem Fellowship Youth Secret Santa! Spin the Christmas wheel to draw your match and build your private wish list!</textarea>
+    </div>
+
+    <div style="display: flex; align-items: center; justify-content: space-between; margin: 14px 0 8px;">
+      <label class="form-label" style="margin: 0;">Register Members (Name, Age, Mail ID &amp; WhatsApp No.) *</label>
+      <button type="button" class="btn btn-outline btn-sm" onclick="AdminApp.addCreateMemberRow()">+ Add Member</button>
+    </div>
+    <div id="create-members-container"></div>
+
+    <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; flex-wrap: wrap;">
+      <button type="button" class="btn btn-secondary" onclick="AdminApp.closeCreateModal()">Cancel</button>
+      <button type="button" id="create-group-submit-btn" class="btn btn-emerald" onclick="AdminApp.submitCreateGroup()">
+        🎁 Create Group &amp; Draw Names
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 2: Edit Group Details -->
+<div id="admin-edit-modal" class="modal-backdrop">
+  <div class="modal-panel">
+    <div class="card-title">Edit Group Details</div>
+    <div class="form-group">
+      <label class="form-label">Group Title</label>
+      <input type="text" id="edit-adm-title" class="input-field" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Celebration Date</label>
+      <input type="text" id="edit-adm-date" class="input-field" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Gift Budget (₹ INR)</label>
+      <input type="number" id="edit-adm-budget" class="input-field" min="0" step="10" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Welcome Message</label>
+      <textarea id="edit-adm-message" class="textarea-field" rows="3"></textarea>
+    </div>
+    <div style="display: flex; justify-content: flex-end; gap: 10px;">
+      <button type="button" class="btn btn-secondary" onclick="AdminApp.closeEditGroupModal()">Cancel</button>
+      <button type="button" class="btn btn-primary" onclick="AdminApp.saveEditGroup()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 3: Manage Exclusions -->
+<div id="admin-exclusions-modal" class="modal-backdrop">
+  <div class="modal-panel">
+    <div class="card-title">Manage Draw Exclusions</div>
+    <div class="card-subtitle">Select who each member is NOT allowed to draw.</div>
+    <div id="admin-exclusions-editor"></div>
+    <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px;">
+      <button type="button" class="btn btn-secondary" onclick="AdminApp.closeExclusionsModal()">Cancel</button>
+      <button type="button" class="btn btn-primary" onclick="AdminApp.saveExclusions()">Save Exclusions</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 4: Change Admin Password -->
+<div id="admin-password-modal" class="modal-backdrop">
+  <div class="modal-panel">
+    <div class="card-title">🔑 Change Admin Password</div>
+    <div class="form-group">
+      <label class="form-label">Current Password</label>
+      <input type="password" id="pwd-current" class="input-field" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">New Password (min 6 characters)</label>
+      <input type="password" id="pwd-new" class="input-field" />
+    </div>
+    <div style="display: flex; justify-content: flex-end; gap: 10px;">
+      <button type="button" class="btn btn-secondary" onclick="AdminApp.closePasswordModal()">Cancel</button>
+      <button type="button" class="btn btn-emerald" onclick="AdminApp.savePassword()">Update Password</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/admin.js"></script>
+{% endblock %}

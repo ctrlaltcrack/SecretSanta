@@ -19,12 +19,22 @@ def utcnow():
     return datetime.now(timezone.utc)
 
 
+class AdminUser(Base):
+    __tablename__ = "admin_users"
+
+    id = Column(Integer, primary_key=True, index=True)
+    username = Column(String(80), unique=True, index=True, nullable=False)
+    password_hash = Column(String(256), nullable=False)
+    created_at = Column(DateTime, default=utcnow, nullable=False)
+
+
 class Group(Base):
     __tablename__ = "groups"
 
     id = Column(Integer, primary_key=True, index=True)
     public_code = Column(String(24), unique=True, index=True, nullable=False)
     organiser_token = Column(String(64), unique=True, index=True, nullable=False)
+    group_category = Column(String(32), nullable=False, default="general")  # "boys", "girls", "general"
 
     celebration_type = Column(String(64), nullable=False, default="Secret Santa")
     title = Column(String(140), nullable=False, default="Salem Fellowship Youth Secret Santa")

@@ -1,5 +1,15 @@
-from typing import Dict, List, Literal, Optional
+from typing import List, Literal, Optional
 from pydantic import BaseModel, Field
+
+
+class AdminLoginRequest(BaseModel):
+    username: str = Field(..., min_length=1, max_length=80)
+    password: str = Field(..., min_length=1, max_length=128)
+
+
+class AdminChangePasswordRequest(BaseModel):
+    current_password: str = Field(..., min_length=1, max_length=128)
+    new_password: str = Field(..., min_length=6, max_length=128)
 
 
 class ParticipantInput(BaseModel):
@@ -29,6 +39,7 @@ class CreateGroupRequest(BaseModel):
     participants: List[ParticipantInput] = Field(default_factory=list)
     exclusions: List[ExclusionIndexPair] = Field(default_factory=list)
     celebration_type: str = Field(default="Secret Santa", max_length=64)
+    group_category: Literal["boys", "girls", "general"] = "general"
     title: Optional[str] = Field(default=None, max_length=140)
     celebration_date: str = Field(..., min_length=1, max_length=64)
     budget_inr: float = Field(default=1000.0, ge=0)
