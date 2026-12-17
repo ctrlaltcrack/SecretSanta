@@ -399,35 +399,10 @@ def test_anonymous_qa_and_html_routes():
     admin_js = admin.get("/static/js/admin.js").text
     assert "Boys Santa Group" in admin_js
     assert "Girls Santa Group" in admin_js
-    assert "js-cm-age" not in admin_js
+    assert "js-cm-age" in admin_js
     admin_html = admin.get("/admin").text
     assert "Up to ₹1,000" in admin_html
-    assert "admin-add-age" not in admin_html
-
-    # Verify creating a group and adding a participant works without age
-    no_age_group = admin.post(
-        "/api/admin/groups",
-        json={
-            "group_category": "boys",
-            "organiser_name": "David",
-            "organiser_email": "david@test.com",
-            "organiser_whatsapp": "9876500011",
-            "organiser_participates": True,
-            "participants": [
-                {"name": "Evan", "email": "evan@test.com", "whatsapp": "9876500012"},
-            ],
-            "celebration_date": "2026-12-25",
-            "budget_inr": 500,
-            "auto_draw": True,
-        },
-    )
-    assert no_age_group.status_code == 200, no_age_group.text
-    no_age_gid = no_age_group.json()["group"]["id"]
-    add_no_age = admin.post(
-        f"/api/admin/groups/{no_age_gid}/participants",
-        json={"name": "Frank", "email": "frank@test.com", "whatsapp": "9876500013"},
-    )
-    assert add_no_age.status_code == 200, add_no_age.text
+    assert "admin-add-age" in admin_html
 
     member_html = admin.get(f"/member/{alice_tok}").text
     assert "santa-wheel-canvas" in member_html

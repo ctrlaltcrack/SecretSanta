@@ -29,9 +29,9 @@ window.AdminApp = {
   createCategory: "boys",
   createBudget: 1000,
   createMembers: [
-    { name: "", email: "", whatsapp: "" },
-    { name: "", email: "", whatsapp: "" },
-    { name: "", email: "", whatsapp: "" },
+    { name: "", age: "", email: "", whatsapp: "" },
+    { name: "", age: "", email: "", whatsapp: "" },
+    { name: "", age: "", email: "", whatsapp: "" },
   ],
 
   async init() {
@@ -262,9 +262,9 @@ window.AdminApp = {
   // Create Modal
   openCreateModal(cat = "boys") {
     this.createMembers = [
-      { name: "", email: "", whatsapp: "" },
-      { name: "", email: "", whatsapp: "" },
-      { name: "", email: "", whatsapp: "" },
+      { name: "", age: "", email: "", whatsapp: "" },
+      { name: "", age: "", email: "", whatsapp: "" },
+      { name: "", age: "", email: "", whatsapp: "" },
     ];
     this.selectCreateCategory(cat);
     this.selectCreateBudget(1000);
@@ -301,6 +301,7 @@ window.AdminApp = {
     if (!rows.length) return;
     this.createMembers = Array.from(rows).map((r) => ({
       name: r.querySelector(".js-cm-name").value,
+      age: r.querySelector(".js-cm-age").value,
       email: r.querySelector(".js-cm-email").value,
       whatsapp: r.querySelector(".js-cm-wa").value,
     }));
@@ -322,6 +323,7 @@ window.AdminApp = {
           </div>
           <div class="participant-reg-grid">
             <input type="text" class="input-field js-cm-name" placeholder="Full Name *" value="${escAdm(m.name)}" />
+            <input type="number" class="input-field js-cm-age" placeholder="Age *" min="5" max="120" value="${escAdm(m.age)}" />
           </div>
           <div class="participant-reg-grid-bottom">
             <input type="email" class="input-field js-cm-email" placeholder="Mail ID *" value="${escAdm(m.email)}" />
@@ -335,7 +337,7 @@ window.AdminApp = {
 
   addCreateMemberRow() {
     this.syncCreateMembersFromDOM();
-    this.createMembers.push({ name: "", email: "", whatsapp: "" });
+    this.createMembers.push({ name: "", age: "", email: "", whatsapp: "" });
     this.renderCreateMemberRows();
   },
 
@@ -348,7 +350,7 @@ window.AdminApp = {
   async submitCreateGroup() {
     this.syncCreateMembersFromDOM();
     const filled = this.createMembers.filter(
-      (m) => m.name.trim() || m.email.trim() || m.whatsapp.trim()
+      (m) => m.name.trim() || String(m.age).trim() || m.email.trim() || m.whatsapp.trim()
     );
     if (filled.length < 2) {
       showToast("Register at least 2 members (3+ recommended).", "error");
@@ -358,6 +360,8 @@ window.AdminApp = {
       const m = filled[i];
       const lbl = m.name.trim() || `Member ${i + 1}`;
       if (!m.name.trim()) return showToast(`Enter Full Name for Member ${i + 1}.`, "error");
+      const age = parseInt(m.age, 10);
+      if (!age || age < 5 || age > 120) return showToast(`Enter valid Age for ${lbl}.`, "error");
       if (!m.email.includes("@")) return showToast(`Enter valid Mail ID for ${lbl}.`, "error");
       if (m.whatsapp.replace(/\D/g, "").length < 10) return showToast(`Enter valid 10-digit WhatsApp for ${lbl}.`, "error");
     }
@@ -370,6 +374,7 @@ window.AdminApp = {
     const first = filled[0];
     const rest = filled.slice(1).map((m) => ({
       name: m.name.trim(),
+      age: parseInt(m.age, 10),
       email: m.email.trim(),
       whatsapp: m.whatsapp.trim(),
     }));
@@ -389,6 +394,7 @@ window.AdminApp = {
           budget_inr: budgetVal,
           invitation_message: document.getElementById("create-group-message").value.trim(),
           organiser_name: first.name.trim(),
+          organiser_age: parseInt(first.age, 10),
           organiser_email: first.email.trim(),
           organiser_whatsapp: first.whatsapp.trim(),
           organiser_participates: true,
@@ -415,21 +421,24 @@ window.AdminApp = {
   async addParticipant() {
     if (!this.selectedGroupId) return;
     const nameEl = document.getElementById("admin-add-name");
+    const ageEl = document.getElementById("admin-add-age");
     const emailEl = document.getElementById("admin-add-email");
     const waEl = document.getElementById("admin-add-whatsapp");
 
     const name = nameEl.value.trim();
+    const age = parseInt(ageEl.value, 10);
     const email = emailEl.value.trim();
     const whatsapp = waEl.value.trim();
 
     if (!name) return showToast("Enter Full Name.", "error");
+    if (!age || age < 5 || age > 120) return showToast("Enter valid Age.", "error");
     if (!email.includes("@")) return showToast("Enter valid Mail ID.", "error");
     if (whatsapp.replace(/\D/g, "").length < 10) return showToast("Enter valid 10-digit WhatsApp number.", "error");
 
     const res = await fetch(`/api/admin/groups/${this.selectedGroupId}/participants`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, email, whatsapp }),
+      body: JSON.stringify({ name, age, email, whatsapp }),
     });
     const data = await res.json();
     if (!res.ok) {
@@ -437,6 +446,7 @@ window.AdminApp = {
       return;
     }
     nameEl.value = "";
+    ageEl.value = "";
     emailEl.value = "";
     waEl.value = "";
     showToast(`Added ${name}! Tap 'Draw / Redraw Names' to assign matches.`, "success");

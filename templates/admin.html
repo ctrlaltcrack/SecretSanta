@@ -106,6 +106,7 @@
       </div>
       <div class="add-member-grid">
         <input type="text" id="admin-add-name" class="input-field" placeholder="Full Name *" />
+        <input type="number" id="admin-add-age" class="input-field" placeholder="Age *" min="5" max="120" inputmode="numeric" />
         <input type="email" id="admin-add-email" class="input-field" placeholder="Mail ID *" />
         <input type="tel" id="admin-add-whatsapp" class="input-field" placeholder="WhatsApp No. *" inputmode="tel" />
         <button type="button" class="btn btn-emerald" onclick="AdminApp.addParticipant()">+ Add Member</button>
@@ -168,7 +169,7 @@
     </div>
 
     <div style="display: flex; align-items: center; justify-content: space-between; margin: 14px 0 8px;">
-      <label class="form-label" style="margin: 0;">Register Members (Name, Mail ID &amp; WhatsApp No.) *</label>
+      <label class="form-label" style="margin: 0;">Register Members (Name, Age, Mail ID &amp; WhatsApp No.) *</label>
       <button type="button" class="btn btn-outline btn-sm" onclick="AdminApp.addCreateMemberRow()">+ Add Member</button>
     </div>
     <div id="create-members-container"></div>

@@ -900,7 +900,7 @@ a:hover {
 
 .participant-reg-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: 1.6fr 0.7fr;
   gap: 9px;
 }
 
@@ -913,7 +913,7 @@ a:hover {
 
 .add-member-grid {
   display: grid;
-  grid-template-columns: 1.4fr 1.3fr 1.1fr auto;
+  grid-template-columns: 1.4fr 0.6fr 1.3fr 1.1fr auto;
   gap: 10px;
   align-items: center;
 }
@@ -2174,14 +2174,14 @@ img, canvas, svg {
   --theme-pill-bg: rgba(74, 7, 24, 0.86);
 }
 
-/* 1. Classic Santa & Evergreen */
+/* 1. Classic Santa Red & Evergreen (Red-Forward Default) */
 html[data-theme="santa-evergreen"] {
-  --burgundy-deep: #0d3b26;
+  --burgundy-deep: #8b0a1e;
   --burgundy: #c8102e;
   --burgundy-hover: #a50b24;
   --burgundy-soft: #fdecef;
-  --crimson: #c8102e;
-  --crimson-hover: #a50b24;
+  --crimson: #e01432;
+  --crimson-hover: #b80d26;
   --crimson-soft: #fdecef;
   --emerald: #1b6b43;
   --emerald-hover: #145233;
@@ -2189,25 +2189,25 @@ html[data-theme="santa-evergreen"] {
   --gold: #d9a726;
   --gold-bright: #f5c542;
   --gold-soft: #fff8e1;
-  --primary: #c8102e;
-  --primary-hover: #a50b24;
+  --primary: #d91432;
+  --primary-hover: #b00d25;
   --primary-soft: #fdecef;
   --surface: rgba(255, 253, 249, 0.95);
   --surface-solid: #fffdf9;
-  --surface-muted: #f2f7f4;
-  --text-main: #132a1e;
-  --text-secondary: #395547;
-  --border: #d5e4dc;
-  --xmas-red-deep: #a50b24;
-  --xmas-green-deep: #0d3b26;
-  --candy-stripe: repeating-linear-gradient(90deg, #c8102e 0 22px, #ffffff 22px 30px, #1b6b43 30px 52px, #ffffff 52px 60px);
+  --surface-muted: #fdf3f4;
+  --text-main: #2a0a10;
+  --text-secondary: #63343d;
+  --border: #f0cfd4;
+  --xmas-red-deep: #b00d25;
+  --xmas-green-deep: #145233;
+  --candy-stripe: repeating-linear-gradient(90deg, #e01432 0 26px, #ffffff 26px 34px, #c8102e 34px 48px, #1b6b43 48px 56px, #ffffff 56px 64px);
   --theme-vignette-bg:
-    radial-gradient(circle at 50% 25%, rgba(13, 59, 38, 0.34) 0%, rgba(9, 38, 25, 0.72) 85%),
-    linear-gradient(180deg, rgba(13, 59, 38, 0.62) 0%, rgba(19, 42, 30, 0.44) 48%, rgba(140, 12, 32, 0.56) 100%);
-  --theme-header-bg: linear-gradient(100deg, rgba(13, 59, 38, 0.97) 0%, rgba(27, 107, 67, 0.95) 52%, rgba(200, 16, 46, 0.95) 100%);
-  --theme-footer-bg: linear-gradient(100deg, rgba(13, 59, 38, 0.97) 0%, rgba(27, 107, 67, 0.95) 52%, rgba(200, 16, 46, 0.95) 100%);
-  --theme-glass-bg: linear-gradient(180deg, rgba(13, 59, 38, 0.74) 0%, rgba(27, 107, 67, 0.58) 100%);
-  --theme-pill-bg: rgba(13, 59, 38, 0.9);
+    radial-gradient(circle at 50% 22%, rgba(210, 18, 46, 0.42) 0%, rgba(118, 8, 24, 0.74) 85%),
+    linear-gradient(180deg, rgba(168, 12, 34, 0.64) 0%, rgba(120, 8, 26, 0.52) 55%, rgba(86, 6, 18, 0.72) 100%);
+  --theme-header-bg: linear-gradient(100deg, rgba(200, 16, 46, 0.98) 0%, rgba(165, 11, 36, 0.96) 68%, rgba(20, 90, 50, 0.95) 100%);
+  --theme-footer-bg: linear-gradient(100deg, rgba(200, 16, 46, 0.98) 0%, rgba(165, 11, 36, 0.96) 68%, rgba(20, 90, 50, 0.95) 100%);
+  --theme-glass-bg: linear-gradient(180deg, rgba(158, 12, 34, 0.78) 0%, rgba(102, 8, 22, 0.68) 100%);
+  --theme-pill-bg: rgba(158, 12, 34, 0.94);
 }
 
 /* 2. Candlelight & Pine */
@@ -2274,12 +2274,12 @@ html[data-theme="peppermint"] {
   --xmas-green-deep: #16794b;
   --candy-stripe: repeating-linear-gradient(90deg, #e11d38 0 18px, #ffffff 18px 30px, #16794b 30px 48px, #ffffff 48px 60px);
   --theme-vignette-bg:
-    radial-gradient(circle at 50% 25%, rgba(225, 29, 56, 0.24) 0%, rgba(94, 11, 21, 0.7) 85%),
-    linear-gradient(180deg, rgba(94, 11, 21, 0.56) 0%, rgba(130, 16, 36, 0.42) 50%, rgba(22, 121, 75, 0.62) 100%);
-  --theme-header-bg: linear-gradient(100deg, rgba(225, 29, 56, 0.97) 0%, rgba(190, 18, 43, 0.95) 50%, rgba(22, 121, 75, 0.95) 100%);
-  --theme-footer-bg: linear-gradient(100deg, rgba(225, 29, 56, 0.97) 0%, rgba(190, 18, 43, 0.95) 50%, rgba(22, 121, 75, 0.95) 100%);
-  --theme-glass-bg: linear-gradient(180deg, rgba(94, 11, 21, 0.72) 0%, rgba(190, 18, 43, 0.56) 100%);
-  --theme-pill-bg: rgba(94, 11, 21, 0.9);
+    radial-gradient(circle at 50% 25%, rgba(225, 29, 56, 0.38) 0%, rgba(128, 12, 28, 0.74) 85%),
+    linear-gradient(180deg, rgba(178, 16, 40, 0.62) 0%, rgba(138, 14, 34, 0.48) 55%, rgba(94, 11, 21, 0.7) 100%);
+  --theme-header-bg: linear-gradient(100deg, rgba(225, 29, 56, 0.98) 0%, rgba(190, 18, 43, 0.96) 72%, rgba(22, 121, 75, 0.95) 100%);
+  --theme-footer-bg: linear-gradient(100deg, rgba(225, 29, 56, 0.98) 0%, rgba(190, 18, 43, 0.96) 72%, rgba(22, 121, 75, 0.95) 100%);
+  --theme-glass-bg: linear-gradient(180deg, rgba(168, 14, 38, 0.78) 0%, rgba(118, 10, 26, 0.68) 100%);
+  --theme-pill-bg: rgba(168, 14, 38, 0.94);
 }
 
 /* 4. Gingerbread & Mistletoe */
@@ -2346,12 +2346,12 @@ html[data-theme="poinsettia"] {
   --xmas-green-deep: #145a32;
   --candy-stripe: repeating-linear-gradient(90deg, #d91e36 0 22px, #fffdf7 22px 30px, #145a32 30px 52px, #f0d27a 52px 60px);
   --theme-vignette-bg:
-    radial-gradient(circle at 50% 25%, rgba(217, 30, 54, 0.25) 0%, rgba(90, 11, 28, 0.72) 85%),
-    linear-gradient(180deg, rgba(90, 11, 28, 0.6) 0%, rgba(60, 8, 20, 0.45) 50%, rgba(20, 90, 50, 0.62) 100%);
-  --theme-header-bg: linear-gradient(100deg, rgba(90, 11, 28, 0.97) 0%, rgba(185, 22, 46, 0.95) 52%, rgba(20, 90, 50, 0.95) 100%);
-  --theme-footer-bg: linear-gradient(100deg, rgba(90, 11, 28, 0.97) 0%, rgba(185, 22, 46, 0.95) 52%, rgba(20, 90, 50, 0.95) 100%);
-  --theme-glass-bg: linear-gradient(180deg, rgba(90, 11, 28, 0.72) 0%, rgba(20, 90, 50, 0.56) 100%);
-  --theme-pill-bg: rgba(90, 11, 28, 0.9);
+    radial-gradient(circle at 50% 25%, rgba(217, 30, 54, 0.4) 0%, rgba(110, 10, 28, 0.75) 85%),
+    linear-gradient(180deg, rgba(160, 14, 36, 0.65) 0%, rgba(112, 10, 28, 0.52) 55%, rgba(76, 8, 20, 0.72) 100%);
+  --theme-header-bg: linear-gradient(100deg, rgba(217, 30, 54, 0.98) 0%, rgba(162, 16, 38, 0.96) 72%, rgba(20, 90, 50, 0.95) 100%);
+  --theme-footer-bg: linear-gradient(100deg, rgba(217, 30, 54, 0.98) 0%, rgba(162, 16, 38, 0.96) 72%, rgba(20, 90, 50, 0.95) 100%);
+  --theme-glass-bg: linear-gradient(180deg, rgba(148, 14, 34, 0.78) 0%, rgba(92, 8, 22, 0.68) 100%);
+  --theme-pill-bg: rgba(148, 14, 34, 0.94);
 }
 
 /* Bind theme variables to structural surfaces */
