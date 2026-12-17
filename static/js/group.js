@@ -193,21 +193,15 @@ window.OrganiserApp = {
 
   async addParticipant() {
     const nameEl = document.getElementById("new-member-name");
-    const ageEl = document.getElementById("new-member-age");
     const emailEl = document.getElementById("new-member-email");
     const waEl = document.getElementById("new-member-whatsapp");
 
     const name = nameEl.value.trim();
-    const age = parseInt(ageEl.value, 10);
     const email = emailEl.value.trim();
     const whatsapp = waEl.value.trim();
 
     if (!name) {
       showToast("Enter the participant's full name.", "error");
-      return;
-    }
-    if (!age || age < 5 || age > 120) {
-      showToast("Enter a valid age (5–120).", "error");
       return;
     }
     if (!email || !email.includes("@")) {
@@ -222,7 +216,7 @@ window.OrganiserApp = {
     const res = await fetch(`/api/organiser/${encodeURIComponent(this.token)}/participants`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, age, email, whatsapp }),
+      body: JSON.stringify({ name, email, whatsapp }),
     });
     const data = await res.json();
     if (!res.ok) {
@@ -231,7 +225,6 @@ window.OrganiserApp = {
       return;
     }
     nameEl.value = "";
-    ageEl.value = "";
     emailEl.value = "";
     waEl.value = "";
     showToast(`Registered ${name}! Tap 'Draw Names Now' to assign matches.`, "success");
