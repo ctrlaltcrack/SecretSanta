@@ -2160,3 +2160,332 @@ img, canvas, svg {
   color: var(--burgundy-deep);
   border-color: var(--gold-bright);
 }
+
+/* ==========================================================================
+   5 CHRISTMAS COLOR THEMES + LIVE THEME SWITCHER
+   ========================================================================== */
+:root {
+  --theme-vignette-bg:
+    radial-gradient(circle at 50% 25%, rgba(74, 7, 24, 0.32) 0%, rgba(45, 5, 16, 0.66) 85%),
+    linear-gradient(180deg, rgba(74, 7, 24, 0.56) 0%, rgba(30, 8, 14, 0.42) 48%, rgba(14, 48, 26, 0.68) 100%);
+  --theme-header-bg: linear-gradient(100deg, rgba(158, 12, 36, 0.97) 0%, rgba(158, 12, 36, 0.94) 45%, rgba(18, 92, 51, 0.94) 55%, rgba(18, 92, 51, 0.97) 100%);
+  --theme-footer-bg: linear-gradient(100deg, rgba(158, 12, 36, 0.97) 0%, rgba(158, 12, 36, 0.94) 45%, rgba(18, 92, 51, 0.94) 55%, rgba(18, 92, 51, 0.97) 100%);
+  --theme-glass-bg: linear-gradient(180deg, rgba(74, 7, 24, 0.68) 0%, rgba(20, 58, 32, 0.56) 100%);
+  --theme-pill-bg: rgba(74, 7, 24, 0.86);
+}
+
+/* 1. Classic Santa & Evergreen */
+html[data-theme="santa-evergreen"] {
+  --burgundy-deep: #0d3b26;
+  --burgundy: #c8102e;
+  --burgundy-hover: #a50b24;
+  --burgundy-soft: #fdecef;
+  --crimson: #c8102e;
+  --crimson-hover: #a50b24;
+  --crimson-soft: #fdecef;
+  --emerald: #1b6b43;
+  --emerald-hover: #145233;
+  --emerald-soft: #e8f6ee;
+  --gold: #d9a726;
+  --gold-bright: #f5c542;
+  --gold-soft: #fff8e1;
+  --primary: #c8102e;
+  --primary-hover: #a50b24;
+  --primary-soft: #fdecef;
+  --surface: rgba(255, 253, 249, 0.95);
+  --surface-solid: #fffdf9;
+  --surface-muted: #f2f7f4;
+  --text-main: #132a1e;
+  --text-secondary: #395547;
+  --border: #d5e4dc;
+  --xmas-red-deep: #a50b24;
+  --xmas-green-deep: #0d3b26;
+  --candy-stripe: repeating-linear-gradient(90deg, #c8102e 0 22px, #ffffff 22px 30px, #1b6b43 30px 52px, #ffffff 52px 60px);
+  --theme-vignette-bg:
+    radial-gradient(circle at 50% 25%, rgba(13, 59, 38, 0.34) 0%, rgba(9, 38, 25, 0.72) 85%),
+    linear-gradient(180deg, rgba(13, 59, 38, 0.62) 0%, rgba(19, 42, 30, 0.44) 48%, rgba(140, 12, 32, 0.56) 100%);
+  --theme-header-bg: linear-gradient(100deg, rgba(13, 59, 38, 0.97) 0%, rgba(27, 107, 67, 0.95) 52%, rgba(200, 16, 46, 0.95) 100%);
+  --theme-footer-bg: linear-gradient(100deg, rgba(13, 59, 38, 0.97) 0%, rgba(27, 107, 67, 0.95) 52%, rgba(200, 16, 46, 0.95) 100%);
+  --theme-glass-bg: linear-gradient(180deg, rgba(13, 59, 38, 0.74) 0%, rgba(27, 107, 67, 0.58) 100%);
+  --theme-pill-bg: rgba(13, 59, 38, 0.9);
+}
+
+/* 2. Candlelight & Pine */
+html[data-theme="candlelight-pine"] {
+  --burgundy-deep: #10281e;
+  --burgundy: #b81d33;
+  --burgundy-hover: #941527;
+  --burgundy-soft: #fceeef;
+  --crimson: #b81d33;
+  --crimson-hover: #941527;
+  --crimson-soft: #fceeef;
+  --emerald: #1e5631;
+  --emerald-hover: #164225;
+  --emerald-soft: #ebf5ee;
+  --gold: #d4a336;
+  --gold-bright: #e6b84c;
+  --gold-soft: #fff3d1;
+  --primary: #b81d33;
+  --primary-hover: #941527;
+  --primary-soft: #fceeef;
+  --surface: rgba(252, 248, 240, 0.95);
+  --surface-solid: #fcf8f0;
+  --surface-muted: #f3ede0;
+  --text-main: #182921;
+  --text-secondary: #4a5950;
+  --border: #dfd6c3;
+  --xmas-red-deep: #941527;
+  --xmas-green-deep: #10281e;
+  --candy-stripe: repeating-linear-gradient(90deg, #b81d33 0 22px, #fff3d1 22px 30px, #1e5631 30px 52px, #e6b84c 52px 60px);
+  --theme-vignette-bg:
+    radial-gradient(circle at 50% 25%, rgba(230, 184, 76, 0.16) 0%, rgba(16, 40, 30, 0.76) 85%),
+    linear-gradient(180deg, rgba(16, 40, 30, 0.68) 0%, rgba(20, 48, 34, 0.48) 50%, rgba(16, 40, 30, 0.76) 100%);
+  --theme-header-bg: linear-gradient(100deg, rgba(16, 40, 30, 0.97) 0%, rgba(30, 86, 49, 0.95) 58%, rgba(148, 21, 39, 0.94) 100%);
+  --theme-footer-bg: linear-gradient(100deg, rgba(16, 40, 30, 0.97) 0%, rgba(30, 86, 49, 0.95) 58%, rgba(148, 21, 39, 0.94) 100%);
+  --theme-glass-bg: linear-gradient(180deg, rgba(16, 40, 30, 0.76) 0%, rgba(30, 86, 49, 0.6) 100%);
+  --theme-pill-bg: rgba(16, 40, 30, 0.92);
+}
+
+/* 3. Peppermint & Candy Cane */
+html[data-theme="peppermint"] {
+  --burgundy-deep: #5e0b15;
+  --burgundy: #e11d38;
+  --burgundy-hover: #be122b;
+  --burgundy-soft: #fde2e7;
+  --crimson: #e11d38;
+  --crimson-hover: #be122b;
+  --crimson-soft: #fde2e7;
+  --emerald: #16794b;
+  --emerald-hover: #105d39;
+  --emerald-soft: #e6f7ef;
+  --gold: #e0a82e;
+  --gold-bright: #ffd166;
+  --gold-soft: #fff8e6;
+  --primary: #e11d38;
+  --primary-hover: #be122b;
+  --primary-soft: #fde2e7;
+  --surface: rgba(255, 255, 255, 0.96);
+  --surface-solid: #ffffff;
+  --surface-muted: #faf6f2;
+  --text-main: #2a0d14;
+  --text-secondary: #633c44;
+  --border: #f1d4da;
+  --xmas-red-deep: #be122b;
+  --xmas-green-deep: #16794b;
+  --candy-stripe: repeating-linear-gradient(90deg, #e11d38 0 18px, #ffffff 18px 30px, #16794b 30px 48px, #ffffff 48px 60px);
+  --theme-vignette-bg:
+    radial-gradient(circle at 50% 25%, rgba(225, 29, 56, 0.24) 0%, rgba(94, 11, 21, 0.7) 85%),
+    linear-gradient(180deg, rgba(94, 11, 21, 0.56) 0%, rgba(130, 16, 36, 0.42) 50%, rgba(22, 121, 75, 0.62) 100%);
+  --theme-header-bg: linear-gradient(100deg, rgba(225, 29, 56, 0.97) 0%, rgba(190, 18, 43, 0.95) 50%, rgba(22, 121, 75, 0.95) 100%);
+  --theme-footer-bg: linear-gradient(100deg, rgba(225, 29, 56, 0.97) 0%, rgba(190, 18, 43, 0.95) 50%, rgba(22, 121, 75, 0.95) 100%);
+  --theme-glass-bg: linear-gradient(180deg, rgba(94, 11, 21, 0.72) 0%, rgba(190, 18, 43, 0.56) 100%);
+  --theme-pill-bg: rgba(94, 11, 21, 0.9);
+}
+
+/* 4. Gingerbread & Mistletoe */
+html[data-theme="gingerbread"] {
+  --burgundy-deep: #2b1810;
+  --burgundy: #b91c2c;
+  --burgundy-hover: #961422;
+  --burgundy-soft: #fcedee;
+  --crimson: #b91c2c;
+  --crimson-hover: #961422;
+  --crimson-soft: #fcedee;
+  --emerald: #2d6a4f;
+  --emerald-hover: #21503b;
+  --emerald-soft: #eaf5ef;
+  --gold: #d98a3c;
+  --gold-bright: #f3c669;
+  --gold-soft: #fff5e1;
+  --primary: #b91c2c;
+  --primary-hover: #961422;
+  --primary-soft: #fcedee;
+  --surface: rgba(255, 249, 242, 0.96);
+  --surface-solid: #fff9f2;
+  --surface-muted: #f5ebe0;
+  --text-main: #2b1810;
+  --text-secondary: #62463a;
+  --border: #e5d2bf;
+  --xmas-red-deep: #961422;
+  --xmas-green-deep: #2d6a4f;
+  --candy-stripe: repeating-linear-gradient(90deg, #b91c2c 0 20px, #fff9f2 20px 28px, #d98a3c 28px 46px, #2d6a4f 46px 60px);
+  --theme-vignette-bg:
+    radial-gradient(circle at 50% 25%, rgba(217, 138, 60, 0.22) 0%, rgba(43, 24, 16, 0.78) 85%),
+    linear-gradient(180deg, rgba(43, 24, 16, 0.68) 0%, rgba(64, 35, 20, 0.5) 50%, rgba(45, 106, 79, 0.62) 100%);
+  --theme-header-bg: linear-gradient(100deg, rgba(43, 24, 16, 0.97) 0%, rgba(120, 56, 26, 0.95) 52%, rgba(45, 106, 79, 0.95) 100%);
+  --theme-footer-bg: linear-gradient(100deg, rgba(43, 24, 16, 0.97) 0%, rgba(120, 56, 26, 0.95) 52%, rgba(45, 106, 79, 0.95) 100%);
+  --theme-glass-bg: linear-gradient(180deg, rgba(43, 24, 16, 0.78) 0%, rgba(92, 46, 24, 0.62) 100%);
+  --theme-pill-bg: rgba(43, 24, 16, 0.92);
+}
+
+/* 5. Royal Poinsettia & Champagne */
+html[data-theme="poinsettia"] {
+  --burgundy-deep: #5a0b1c;
+  --burgundy: #d91e36;
+  --burgundy-hover: #b2162b;
+  --burgundy-soft: #fdecef;
+  --crimson: #d91e36;
+  --crimson-hover: #b2162b;
+  --crimson-soft: #fdecef;
+  --emerald: #145a32;
+  --emerald-hover: #0e4425;
+  --emerald-soft: #e9f5ee;
+  --gold: #d4af37;
+  --gold-bright: #f0d27a;
+  --gold-soft: #fffbf2;
+  --primary: #d91e36;
+  --primary-hover: #b2162b;
+  --primary-soft: #fdecef;
+  --surface: rgba(255, 251, 242, 0.95);
+  --surface-solid: #fffbf2;
+  --surface-muted: #f7efe6;
+  --text-main: #2a0d14;
+  --text-secondary: #5c4048;
+  --border: #e8d8d0;
+  --xmas-red-deep: #b2162b;
+  --xmas-green-deep: #145a32;
+  --candy-stripe: repeating-linear-gradient(90deg, #d91e36 0 22px, #fffdf7 22px 30px, #145a32 30px 52px, #f0d27a 52px 60px);
+  --theme-vignette-bg:
+    radial-gradient(circle at 50% 25%, rgba(217, 30, 54, 0.25) 0%, rgba(90, 11, 28, 0.72) 85%),
+    linear-gradient(180deg, rgba(90, 11, 28, 0.6) 0%, rgba(60, 8, 20, 0.45) 50%, rgba(20, 90, 50, 0.62) 100%);
+  --theme-header-bg: linear-gradient(100deg, rgba(90, 11, 28, 0.97) 0%, rgba(185, 22, 46, 0.95) 52%, rgba(20, 90, 50, 0.95) 100%);
+  --theme-footer-bg: linear-gradient(100deg, rgba(90, 11, 28, 0.97) 0%, rgba(185, 22, 46, 0.95) 52%, rgba(20, 90, 50, 0.95) 100%);
+  --theme-glass-bg: linear-gradient(180deg, rgba(90, 11, 28, 0.72) 0%, rgba(20, 90, 50, 0.56) 100%);
+  --theme-pill-bg: rgba(90, 11, 28, 0.9);
+}
+
+/* Bind theme variables to structural surfaces */
+.christmas-bg-vignette {
+  background: var(--theme-vignette-bg);
+  transition: background 0.35s ease;
+}
+
+.site-header {
+  background: var(--theme-header-bg);
+}
+
+.site-footer {
+  background: var(--theme-footer-bg);
+}
+
+.card.glass-wizard-card,
+#admin-app .portal-header-card.glass-wizard-card,
+.modal-panel.admin-glass-modal.glass-wizard-card {
+  background: var(--theme-glass-bg);
+}
+
+.bg-switcher-btn {
+  background: var(--theme-pill-bg);
+}
+
+/* Floating Theme Switcher Widget */
+.theme-switcher-wrap {
+  position: fixed;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  right: 16px;
+  z-index: 95;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.theme-switcher-btn {
+  background: var(--theme-pill-bg);
+  color: #fff8e7;
+  border: 1.5px solid rgba(255, 213, 79, 0.7);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  padding: 7px 13px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  transition: transform 0.15s ease, background 0.18s ease;
+}
+
+.theme-switcher-btn:hover {
+  background: var(--burgundy);
+  transform: translateY(-1px);
+}
+
+.theme-switcher-menu {
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 245px;
+  padding: 10px;
+  border-radius: 16px;
+  background: rgba(18, 18, 18, 0.92);
+  border: 1.5px solid rgba(255, 213, 79, 0.55);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+}
+
+.theme-switcher-menu.open {
+  display: flex;
+}
+
+.theme-switcher-title {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--gold-bright);
+  padding: 2px 6px 4px;
+}
+
+.theme-option-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.theme-option-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 213, 79, 0.65);
+}
+
+.theme-option-btn.active {
+  background: rgba(255, 213, 79, 0.22);
+  border-color: var(--gold-bright);
+  color: var(--gold-bright);
+}
+
+.theme-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.theme-swatch-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+}
+
+@media (max-width: 640px) {
+  .bg-switcher-btn,
+  .theme-switcher-btn {
+    padding: 6px 10px;
+    font-size: 0.72rem;
+  }
+}

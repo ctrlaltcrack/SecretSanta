@@ -441,3 +441,6 @@ def test_anonymous_qa_and_html_routes():
     assert "#145a32" in css_low
     assert "#d4af37" in css_low
     assert "@media (max-width: 640px)" in css_low
+    for theme_id in ["santa-evergreen", "candlelight-pine", "peppermint", "gingerbread", "poinsettia"]:
+        assert f'data-theme="{theme_id}"' in css_low
+        assert theme_id in admin_html

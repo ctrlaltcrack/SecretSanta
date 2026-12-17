@@ -18,6 +18,12 @@
   />
   <title>{% block title %}Salem Fellowship Youth Secret Santa{% endblock %}</title>
   <link rel="stylesheet" href="/static/css/styles.css" />
+  <script>
+    (function() {
+      var saved = localStorage.getItem("salem_xmas_theme") || "santa-evergreen";
+      document.documentElement.setAttribute("data-theme", saved);
+    })();
+  </script>
 </head>
 <body>
   <!-- Salem Fellowship Youth Dual Background Stage -->
@@ -31,6 +37,55 @@
   <button type="button" class="bg-switcher-btn" onclick="window.toggleYouthBackground()" title="Switch Fellowship Background Photo">
     🎄 Switch Youth Photo
   </button>
+
+  <div class="theme-switcher-wrap" id="theme-switcher-wrap">
+    <div id="theme-switcher-menu" class="theme-switcher-menu" role="menu" aria-label="Christmas Color Themes">
+      <div class="theme-switcher-title">🎄 Christmas Color Themes</div>
+      <button type="button" class="theme-option-btn" data-theme-id="santa-evergreen" onclick="window.setChristmasTheme('santa-evergreen')">
+        <span>Classic Santa &amp; Evergreen</span>
+        <span class="theme-swatches">
+          <span class="theme-swatch-dot" style="background:#0D3B26;"></span>
+          <span class="theme-swatch-dot" style="background:#C8102E;"></span>
+          <span class="theme-swatch-dot" style="background:#F5C542;"></span>
+        </span>
+      </button>
+      <button type="button" class="theme-option-btn" data-theme-id="candlelight-pine" onclick="window.setChristmasTheme('candlelight-pine')">
+        <span>Candlelight &amp; Pine</span>
+        <span class="theme-swatches">
+          <span class="theme-swatch-dot" style="background:#10281E;"></span>
+          <span class="theme-swatch-dot" style="background:#B81D33;"></span>
+          <span class="theme-swatch-dot" style="background:#E6B84C;"></span>
+        </span>
+      </button>
+      <button type="button" class="theme-option-btn" data-theme-id="peppermint" onclick="window.setChristmasTheme('peppermint')">
+        <span>Peppermint &amp; Candy Cane</span>
+        <span class="theme-swatches">
+          <span class="theme-swatch-dot" style="background:#5E0B15;"></span>
+          <span class="theme-swatch-dot" style="background:#E11D38;"></span>
+          <span class="theme-swatch-dot" style="background:#16794B;"></span>
+        </span>
+      </button>
+      <button type="button" class="theme-option-btn" data-theme-id="gingerbread" onclick="window.setChristmasTheme('gingerbread')">
+        <span>Gingerbread &amp; Mistletoe</span>
+        <span class="theme-swatches">
+          <span class="theme-swatch-dot" style="background:#2B1810;"></span>
+          <span class="theme-swatch-dot" style="background:#D98A3C;"></span>
+          <span class="theme-swatch-dot" style="background:#2D6A4F;"></span>
+        </span>
+      </button>
+      <button type="button" class="theme-option-btn" data-theme-id="poinsettia" onclick="window.setChristmasTheme('poinsettia')">
+        <span>Royal Poinsettia &amp; Champagne</span>
+        <span class="theme-swatches">
+          <span class="theme-swatch-dot" style="background:#5A0B1C;"></span>
+          <span class="theme-swatch-dot" style="background:#D91E36;"></span>
+          <span class="theme-swatch-dot" style="background:#F0D27A;"></span>
+        </span>
+      </button>
+    </div>
+    <button type="button" class="theme-switcher-btn" onclick="window.toggleThemeMenu()" title="Switch Christmas Color Theme">
+      🎨 Color Theme
+    </button>
+  </div>
 
   <header class="site-header">
     <div class="header-inner">
@@ -170,8 +225,79 @@
       }
     };
 
+    window.CHRISTMAS_THEMES = {
+      "santa-evergreen": {
+        name: "Classic Santa & Evergreen",
+        metaColor: "#0D3B26",
+        wheel: ["#0D3B26", "#C8102E", "#1B6B43", "#B58918", "#9E0B22", "#145233"],
+        confetti: ["#0D3B26", "#C8102E", "#1B6B43", "#F5C542", "#FFFFFF"],
+      },
+      "candlelight-pine": {
+        name: "Candlelight & Pine",
+        metaColor: "#10281E",
+        wheel: ["#10281E", "#B81D33", "#1E5631", "#B08222", "#7E1222", "#164225"],
+        confetti: ["#10281E", "#B81D33", "#1E5631", "#E6B84C", "#FFF3D1"],
+      },
+      "peppermint": {
+        name: "Peppermint & Candy Cane",
+        metaColor: "#5E0B15",
+        wheel: ["#E11D38", "#16794B", "#5E0B15", "#C48D1E", "#BE122B", "#105D39"],
+        confetti: ["#E11D38", "#16794B", "#FFD166", "#FFFFFF", "#FDE2E7"],
+      },
+      "gingerbread": {
+        name: "Gingerbread & Mistletoe",
+        metaColor: "#2B1810",
+        wheel: ["#2B1810", "#B91C2C", "#2D6A4F", "#B86E24", "#7D141F", "#21503B"],
+        confetti: ["#2B1810", "#B91C2C", "#2D6A4F", "#D98A3C", "#F3C669"],
+      },
+      "poinsettia": {
+        name: "Royal Poinsettia & Champagne",
+        metaColor: "#5A0B1C",
+        wheel: ["#5A0B1C", "#145A32", "#D91E36", "#A88422", "#8F1426", "#1E7B46"],
+        confetti: ["#5A0B1C", "#D91E36", "#145A32", "#F0D27A", "#FFFDF7"],
+      },
+    };
+
+    window.toggleThemeMenu = function() {
+      const menu = document.getElementById("theme-switcher-menu");
+      if (menu) menu.classList.toggle("open");
+    };
+
+    window.setChristmasTheme = function(themeId, silent = false) {
+      const cfg = window.CHRISTMAS_THEMES[themeId] || window.CHRISTMAS_THEMES["santa-evergreen"];
+      const validId = window.CHRISTMAS_THEMES[themeId] ? themeId : "santa-evergreen";
+      document.documentElement.setAttribute("data-theme", validId);
+      localStorage.setItem("salem_xmas_theme", validId);
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", cfg.metaColor);
+      document.querySelectorAll(".theme-option-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.themeId === validId);
+      });
+      const menu = document.getElementById("theme-switcher-menu");
+      if (menu) menu.classList.remove("open");
+      if (window.MemberApp && typeof window.MemberApp.drawWheelCanvas === "function") {
+        window.MemberApp.drawWheelCanvas();
+      }
+      if (!silent && typeof window.showToast === "function") {
+        window.showToast(`🎄 Theme switched to ${cfg.name}`, "success");
+      }
+    };
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const current = localStorage.getItem("salem_xmas_theme") || "santa-evergreen";
+      window.setChristmasTheme(current, true);
+      document.addEventListener("click", (e) => {
+        const wrap = document.getElementById("theme-switcher-wrap");
+        const menu = document.getElementById("theme-switcher-menu");
+        if (wrap && menu && !wrap.contains(e.target)) {
+          menu.classList.remove("open");
+        }
+      });
+    });
+
     window.launchChristmasConfetti = function() {
-      const colors = ["#6E0D25", "#C8102E", "#145A32", "#FFD54F", "#FFFFFF", "#D4AF37"];
+      const themeId = document.documentElement.getAttribute("data-theme") || "santa-evergreen";
+      const colors = (window.CHRISTMAS_THEMES[themeId] && window.CHRISTMAS_THEMES[themeId].confetti) || ["#6E0D25", "#C8102E", "#145A32", "#FFD54F", "#FFFFFF", "#D4AF37"];
       for (let i = 0; i < 55; i++) {
         const p = document.createElement("div");
         p.className = "confetti-piece";

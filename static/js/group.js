@@ -504,8 +504,11 @@ window.MemberApp = {
     const n = candidates.length;
     const sliceRad = (2 * Math.PI) / n;
 
-    // Rich Burgundy, Evergreen Pine, Festive Crimson, and Mulled Christmas Gold slices
-    const palette = ["#6E0D25", "#145A32", "#B8142C", "#9E7408", "#4A0718", "#1E7B46"];
+    // Use active Christmas theme wheel palette (with classic fallback)
+    const activeTheme = document.documentElement.getAttribute("data-theme") || "santa-evergreen";
+    const palette =
+      (window.CHRISTMAS_THEMES && window.CHRISTMAS_THEMES[activeTheme] && window.CHRISTMAS_THEMES[activeTheme].wheel) ||
+      ["#6E0D25", "#145A32", "#B8142C", "#9E7408", "#4A0718", "#1E7B46"];
 
     ctx.clearRect(0, 0, size, size);
 
