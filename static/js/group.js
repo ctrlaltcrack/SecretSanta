@@ -750,11 +750,19 @@ window.MemberApp = {
                 ${escHtml(item.title)}
               </div>
               ${item.note ? `<div style="font-size: 0.84rem; color: var(--text-secondary); background: var(--surface-muted); padding: 6px 10px; border-radius: 8px; margin-top: 4px;">💬 Note from ${escHtml(recipientName)}: "${escHtml(item.note)}"</div>` : ""}
+              ${
+                item.amazon_url
+                  ? `<div class="product-link-bar">
+                       <span>🔗</span>
+                       <a href="${escHtml(item.amazon_url)}" target="_blank" rel="noopener">${escHtml(item.amazon_url)}</a>
+                     </div>`
+                  : ""
+              }
               <div class="wishlist-actions">
                 ${
                   item.amazon_url
                     ? `<a href="${escHtml(item.amazon_url)}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">
-                         🛒 View / Buy on Amazon.in &nearr;
+                         ${item.amazon_url.toLowerCase().includes("amazon.") ? "🛒 View / Buy on Amazon.in &nearr;" : "🛒 Open Product Link &nearr;"}
                        </a>`
                     : ""
                 }
@@ -834,11 +842,19 @@ window.MemberApp = {
               </div>
               <div style="font-weight: 700; font-size: 0.94rem; line-height: 1.35;">${escHtml(item.title)}</div>
               ${item.note ? `<div style="font-size: 0.83rem; color: var(--text-secondary); margin-top: 4px;">Note: "${escHtml(item.note)}"</div>` : ""}
+              ${
+                item.amazon_url
+                  ? `<div class="product-link-bar">
+                       <span>🔗</span>
+                       <a href="${escHtml(item.amazon_url)}" target="_blank" rel="noopener">${escHtml(item.amazon_url)}</a>
+                     </div>`
+                  : ""
+              }
               <div class="wishlist-actions">
                 ${
                   item.amazon_url
                     ? `<a href="${escHtml(item.amazon_url)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">
-                         View on Amazon.in &nearr;
+                         ${item.amazon_url.toLowerCase().includes("amazon.") ? "View on Amazon.in &nearr;" : "Open Product Link &nearr;"}
                        </a>`
                     : ""
                 }
@@ -1124,13 +1140,16 @@ window.MemberApp = {
     }
   },
 
-  // Custom Amazon URL Modal
+  // Custom Product Link & Photo Modal
+  customPhotoDataUrl: null,
+
   openCustomGiftModal() {
     document.getElementById("custom-amazon-url").value = "";
     document.getElementById("custom-gift-title").value = "";
     document.getElementById("custom-gift-price").value = "";
     document.getElementById("custom-gift-image").value = "";
     document.getElementById("custom-gift-note").value = "";
+    this.clearCustomPhoto();
     document.getElementById("custom-gift-modal").classList.add("open");
   },
 
@@ -1138,10 +1157,83 @@ window.MemberApp = {
     document.getElementById("custom-gift-modal").classList.remove("open");
   },
 
+  updateCustomPhotoPreview(src) {
+    const wrap = document.getElementById("custom-photo-preview-wrap");
+    const img = document.getElementById("custom-photo-preview-img");
+    if (!wrap || !img) return;
+    if (src) {
+      img.src = src;
+      wrap.classList.add("visible");
+    } else {
+      img.src = "";
+      wrap.classList.remove("visible");
+    }
+  },
+
+  clearCustomPhoto() {
+    this.customPhotoDataUrl = null;
+    const fileInp = document.getElementById("custom-gift-photo-file");
+    if (fileInp) fileInp.value = "";
+    const urlInp = document.getElementById("custom-gift-image");
+    if (urlInp) urlInp.value = "";
+    this.updateCustomPhotoPreview("");
+  },
+
+  handleCustomPhotoUrlInput(val) {
+    this.customPhotoDataUrl = null;
+    const fileInp = document.getElementById("custom-gift-photo-file");
+    if (fileInp) fileInp.value = "";
+    const trimmed = String(val || "").trim();
+    this.updateCustomPhotoPreview(trimmed.startsWith("http") || trimmed.startsWith("data:image/") ? trimmed : "");
+  },
+
+  handleCustomPhotoFile(input) {
+    const file = input && input.files && input.files[0];
+    if (!file) return;
+    if (!file.type || !file.type.startsWith("image/")) {
+      showToast("Please select a valid image file (JPG, PNG, WEBP).", "error");
+      input.value = "";
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 480;
+        let w = img.width;
+        let h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w >= h) {
+            h = Math.round((h * maxDim) / w);
+            w = maxDim;
+          } else {
+            w = Math.round((w * maxDim) / h);
+            h = maxDim;
+          }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        const compressed = canvas.toDataURL("image/jpeg", 0.78);
+        this.customPhotoDataUrl = compressed;
+        document.getElementById("custom-gift-image").value = "";
+        this.updateCustomPhotoPreview(compressed);
+        showToast("Product photo uploaded & ready! 📷", "success");
+      };
+      img.onerror = () => {
+        showToast("Could not read that image file.", "error");
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  },
+
   async autofillFromAmazonUrl() {
     const url = document.getElementById("custom-amazon-url").value.trim();
     if (!url) {
-      showToast("Paste an Amazon.in product link first.", "error");
+      showToast("Paste a product link first.", "error");
       return;
     }
     const res = await fetch("/api/gifts/parse-amazon-url", {
@@ -1150,15 +1242,19 @@ window.MemberApp = {
       body: JSON.stringify({ url }),
     });
     if (!res.ok) {
-      showToast("Could not parse URL.", "error");
+      showToast("Could not auto-fill from this link — you can enter title & photo manually.", "default");
       return;
     }
     const data = await res.json();
     if (data.title) document.getElementById("custom-gift-title").value = data.title;
     if (data.price_inr) document.getElementById("custom-gift-price").value = data.price_inr;
-    if (data.image_url) document.getElementById("custom-gift-image").value = data.image_url;
+    if (data.image_url) {
+      this.customPhotoDataUrl = null;
+      document.getElementById("custom-gift-image").value = data.image_url;
+      this.updateCustomPhotoPreview(data.image_url);
+    }
     if (data.amazon_url) document.getElementById("custom-amazon-url").value = data.amazon_url;
-    showToast("Auto-filled gift details from Amazon link!", "success");
+    showToast("Auto-filled gift details from link!", "success");
   },
 
   async saveCustomGift() {
@@ -1166,11 +1262,11 @@ window.MemberApp = {
     const amazonUrl = document.getElementById("custom-amazon-url").value.trim();
     const priceRaw = document.getElementById("custom-gift-price").value;
     const priority = document.getElementById("custom-gift-priority").value;
-    const imageUrl = document.getElementById("custom-gift-image").value.trim();
+    const imageUrl = this.customPhotoDataUrl || document.getElementById("custom-gift-image").value.trim();
     const note = document.getElementById("custom-gift-note").value.trim();
 
     if (!title && !amazonUrl) {
-      showToast("Please enter a gift title or paste an Amazon.in link.", "error");
+      showToast("Please enter a gift title or paste a product link.", "error");
       return;
     }
 

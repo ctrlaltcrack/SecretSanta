@@ -26,16 +26,16 @@
   </script>
 </head>
 <body>
-  <!-- Salem Fellowship Youth Dual Background Stage -->
-  <div class="christmas-bg-stage" aria-hidden="true">
-    <div id="bg-slide-1" class="bg-photo-slide bg-photo-1 active"></div>
+  <!-- Salem Fellowship Youth Dual Split Top/Bottom Background Stage -->
+  <div id="christmas-bg-stage" class="christmas-bg-stage" aria-hidden="true">
+    <div id="bg-slide-1" class="bg-photo-slide bg-photo-1"></div>
     <div id="bg-slide-2" class="bg-photo-slide bg-photo-2"></div>
   </div>
   <div class="christmas-bg-vignette" aria-hidden="true"></div>
   <div id="snowfall-layer" class="snowfall-layer" aria-hidden="true"></div>
 
-  <button type="button" class="bg-switcher-btn" onclick="window.toggleYouthBackground()" title="Switch Fellowship Background Photo">
-    🎄 Switch Youth Photo
+  <button type="button" class="bg-switcher-btn" onclick="window.toggleYouthBackground()" title="Swap Top &amp; Bottom Youth Photos">
+    🎄 Swap Youth Photos
   </button>
 
   <div class="theme-switcher-wrap" id="theme-switcher-wrap">
@@ -150,18 +150,13 @@
   <div id="toast-container" class="toast-container"></div>
 
   <script>
-    // Dual Salem Fellowship Youth Background Crossfader
+    // Dual Salem Fellowship Youth Top/Bottom Position Swapper
     (function() {
-      let activeIdx = 0;
-      const slides = [
-        document.getElementById("bg-slide-1"),
-        document.getElementById("bg-slide-2"),
-      ];
+      const stage = document.getElementById("christmas-bg-stage");
       window.toggleYouthBackground = function() {
-        activeIdx = (activeIdx + 1) % slides.length;
-        slides.forEach((s, i) => s && s.classList.toggle("active", i === activeIdx));
+        if (stage) stage.classList.toggle("swapped");
       };
-      setInterval(() => window.toggleYouthBackground(), 10000);
+      setInterval(() => window.toggleYouthBackground(), 9000);
 
       // Gentle Snowflakes & Christmas Sparkles
       const snowWrap = document.getElementById("snowfall-layer");

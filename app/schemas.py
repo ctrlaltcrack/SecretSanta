@@ -77,7 +77,7 @@ class CreateWishlistItemRequest(BaseModel):
     price_inr: Optional[float] = Field(default=None, ge=0)
     category: Optional[str] = Field(default=None, max_length=120)
     variant: Optional[str] = Field(default=None, max_length=120)
-    image_url: Optional[str] = Field(default=None, max_length=1000)
+    image_url: Optional[str] = Field(default=None, max_length=350000)
     amazon_url: Optional[str] = Field(default=None, max_length=1000)
     priority: Literal["must_have", "would_love", "nice_to_have"] = "would_love"
     note: Optional[str] = Field(default=None, max_length=500)
@@ -87,7 +87,7 @@ class UpdateWishlistItemRequest(BaseModel):
     title: Optional[str] = Field(default=None, max_length=500)
     price_inr: Optional[float] = Field(default=None, ge=0)
     amazon_url: Optional[str] = Field(default=None, max_length=1000)
-    image_url: Optional[str] = Field(default=None, max_length=1000)
+    image_url: Optional[str] = Field(default=None, max_length=350000)
     priority: Optional[Literal["must_have", "would_love", "nice_to_have"]] = None
     note: Optional[str] = Field(default=None, max_length=500)
 

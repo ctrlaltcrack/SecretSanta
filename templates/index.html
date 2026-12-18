@@ -13,7 +13,7 @@
       />
     </div>
     <div class="privacy-highlight-pill">
-      🎄 Boys &amp; Girls Secret Santa &bull; Private Santa-Only Wish Lists ✨
+      🎄 Salem Fellowship Youth Secret Santa &bull; Private Santa-Only Wish Lists ✨
     </div>
     <h1>Salem Fellowship Youth Secret Santa</h1>
     <p>Official Christmas Gift Exchange for Salem Fellowship Youth — featuring our interactive Spinning Wheel &amp; {{ total_gifts }}+ curated Amazon.in gifts.</p>
@@ -39,7 +39,7 @@
   <div class="card glass-wizard-card" style="margin-bottom: 18px; text-align: center;">
     <div class="card-title">👑 Welcome Back, {{ admin_username }}!</div>
     <div class="card-subtitle" style="margin-bottom: 14px;">
-      Manage your <strong>Boys Santa Group</strong> &amp; <strong>Girls Santa Group</strong>, view who picked whom, and inspect all opted gifts.
+      Manage your <strong>Secret Santa Group</strong>, view who picked whom, and inspect all opted gifts.
     </div>
     <a href="/admin" class="btn btn-gold btn-block">
       👑 Open Admin Dashboard &rarr;
@@ -76,7 +76,7 @@
   <div class="card glass-wizard-card" style="text-align: center;">
     <div class="card-title">👑 Salem Fellowship Youth Admin</div>
     <div class="card-subtitle" style="margin-bottom: 14px;">
-      Only authorized Youth Admins can create &amp; manage the <strong>Boys Santa Group</strong> and <strong>Girls Santa Group</strong>, view all member contacts, see who picked whom, and inspect everyone's wish list gifts.
+      Only authorized Youth Admins can create &amp; manage the <strong>Secret Santa Group</strong>, view all member contacts, see who picked whom, and inspect everyone's wish list gifts.
     </div>
     <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;">
       <a href="/admin/login" class="btn btn-emerald" style="flex: 1 1 200px;">
@@ -132,7 +132,7 @@
 
       resBox.innerHTML = data.matches
         .map((m) => {
-          const badge = m.group_category === "boys" ? "👦 Boys Group" : m.group_category === "girls" ? "👧 Girls Group" : "🎄 Group";
+          const badge = "🎄 Secret Santa Group";
           return `
             <a href="${escIdx(m.portal_url)}" class="choice-pill" style="margin-bottom: 8px; text-decoration: none;">
               <span><strong>${escIdx(m.member_name)}</strong> &mdash; ${escIdx(m.group_title)} (${badge})</span>

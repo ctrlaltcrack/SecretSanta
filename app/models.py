@@ -144,7 +144,7 @@ class WishlistItem(Base):
     price_formatted = Column(String(64), nullable=True)
     category = Column(String(120), nullable=True)
     variant = Column(String(120), nullable=True)
-    image_url = Column(String(1000), nullable=True)
+    image_url = Column(Text, nullable=True)
     amazon_url = Column(String(1000), nullable=True)
     priority = Column(String(32), nullable=False, default="would_love")
     note = Column(Text, nullable=True)

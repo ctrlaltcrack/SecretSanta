@@ -15,18 +15,15 @@ function buildWaDirect(rawPhone, encodedText) {
     : `https://wa.me/?text=${encodedText}`;
 }
 
-function catLabel(cat) {
-  if (cat === "boys") return "👦 Boys Santa Group";
-  if (cat === "girls") return "👧 Girls Santa Group";
+function catLabel() {
   return "🎄 Secret Santa Group";
 }
 
 window.AdminApp = {
   groups: [],
-  filter: "all",
   selectedGroupId: null,
   selectedDetail: null,
-  createCategory: "boys",
+  createCategory: "general",
   createBudget: 1000,
   createMembers: [
     { name: "", age: "", email: "", whatsapp: "" },
@@ -47,9 +44,8 @@ window.AdminApp = {
     const data = await res.json();
     this.groups = data.groups || [];
 
-    document.getElementById("count-all").textContent = this.groups.length;
-    document.getElementById("count-boys").textContent = (data.boys_groups || []).length;
-    document.getElementById("count-girls").textContent = (data.girls_groups || []).length;
+    const countAllEl = document.getElementById("count-all");
+    if (countAllEl) countAllEl.textContent = this.groups.length;
 
     this.renderGroupsShelf();
 
@@ -64,29 +60,20 @@ window.AdminApp = {
     }
   },
 
-  setCategoryFilter(cat) {
-    this.filter = cat;
-    document.querySelectorAll("[data-filter]").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.filter === cat);
-    });
-    this.renderGroupsShelf();
-  },
-
   renderGroupsShelf() {
     const grid = document.getElementById("admin-groups-grid");
-    const filtered = this.groups.filter((g) => this.filter === "all" || g.group_category === this.filter);
+    const filtered = this.groups;
 
     if (!filtered.length) {
       grid.innerHTML = `
         <div style="grid-column: 1 / -1; text-align: center; padding: 28px 16px; background: rgba(255, 255, 255, 0.1); border: 1px dashed rgba(255, 213, 79, 0.45); border-radius: 14px; color: #ffffff;">
           <div style="font-size: 2rem; margin-bottom: 6px;">🎄</div>
-          <div style="font-weight: 800; margin-bottom: 6px; color: #ffffff;">No Secret Santa groups here yet!</div>
+          <div style="font-weight: 800; margin-bottom: 6px; color: #ffffff;">No Secret Santa group created yet!</div>
           <div style="font-size: 0.88rem; color: #fff6e5; margin-bottom: 14px;">
-            Create your <strong>Boys Santa Group</strong> and <strong>Girls Santa Group</strong> using the buttons above.
+            Create your unified <strong>Secret Santa Group</strong> using the button below.
           </div>
           <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
-            <button type="button" class="btn btn-primary btn-sm" onclick="AdminApp.openCreateModal('boys')">👦 + New Boys Group</button>
-            <button type="button" class="btn btn-emerald btn-sm" onclick="AdminApp.openCreateModal('girls')">👧 + New Girls Group</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="AdminApp.openCreateModal()">🎄 + New Secret Santa Group</button>
           </div>
         </div>
       `;
@@ -104,7 +91,7 @@ window.AdminApp = {
             onclick="AdminApp.selectGroup(${g.id})"
           >
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
-              <span class="status-badge ${g.group_category === "girls" ? "status-pending" : "status-unlocked"}">${catLabel(g.group_category)}</span>
+              <span class="status-badge status-unlocked">${catLabel()}</span>
               <span style="font-size: 0.76rem; font-weight: 800; color: var(--gold-bright);">${g.is_drawn ? "✅ Drawn" : "⏳ Pending"}</span>
             </div>
             <div style="font-weight: 800; font-size: 1.02rem; color: #ffffff;">${escAdm(g.title)}</div>
@@ -201,7 +188,7 @@ window.AdminApp = {
                     </div>
                     ${
                       it.amazon_url
-                        ? `<a href="${escAdm(it.amazon_url)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm" style="min-height: 32px; padding: 4px 10px; font-size: 0.76rem;">Amazon &nearr;</a>`
+                        ? `<a href="${escAdm(it.amazon_url)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm" style="min-height: 32px; padding: 4px 10px; font-size: 0.76rem;">Open Link &nearr;</a>`
                         : ""
                     }
                   </div>
@@ -224,6 +211,9 @@ window.AdminApp = {
                 <div style="font-size: 0.83rem; color: #fff6e5; margin-top: 4px;">
                   📱 WhatsApp: <strong>${escAdm(p.whatsapp || "—")}</strong> &bull;
                   📧 Mail ID: <strong>${escAdm(p.email || "—")}</strong>
+                </div>
+                <div class="member-portal-link-box">
+                  🔗 Personal Link: <a href="${escAdm(fullLink)}" target="_blank" rel="noopener">${escAdm(fullLink)}</a>
                 </div>
               </div>
               <div class="roster-actions">
@@ -260,13 +250,15 @@ window.AdminApp = {
   },
 
   // Create Modal
-  openCreateModal(cat = "boys") {
+  openCreateModal() {
+    this.createCategory = "general";
     this.createMembers = [
       { name: "", age: "", email: "", whatsapp: "" },
       { name: "", age: "", email: "", whatsapp: "" },
       { name: "", age: "", email: "", whatsapp: "" },
     ];
-    this.selectCreateCategory(cat);
+    const titleInp = document.getElementById("create-group-title");
+    if (titleInp) titleInp.value = "Salem Fellowship Youth Secret Santa";
     this.selectCreateBudget(1000);
     this.renderCreateMemberRows();
     document.getElementById("admin-create-modal").classList.add("open");
@@ -274,18 +266,6 @@ window.AdminApp = {
 
   closeCreateModal() {
     document.getElementById("admin-create-modal").classList.remove("open");
-  },
-
-  selectCreateCategory(cat) {
-    this.createCategory = cat;
-    document.querySelectorAll("[data-create-cat]").forEach((btn) => {
-      const active = btn.dataset.createCat === cat;
-      btn.classList.toggle("active", active);
-    });
-    const titleInp = document.getElementById("create-group-title");
-    if (cat === "boys") titleInp.value = "Salem Fellowship Youth — Boys Secret Santa";
-    else if (cat === "girls") titleInp.value = "Salem Fellowship Youth — Girls Secret Santa";
-    else titleInp.value = "Salem Fellowship Youth Secret Santa";
   },
 
   selectCreateBudget(val) {

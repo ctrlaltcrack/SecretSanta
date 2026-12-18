@@ -397,16 +397,35 @@ def test_anonymous_qa_and_html_routes():
     assert admin.get("/static/img/youth-bg-2.jpg").status_code == 200
 
     admin_js = admin.get("/static/js/admin.js").text
-    assert "Boys Santa Group" in admin_js
-    assert "Girls Santa Group" in admin_js
+    assert "Secret Santa Group" in admin_js
+    assert "Boys Santa Group" not in admin_js
+    assert "Girls Santa Group" not in admin_js
     assert "js-cm-age" in admin_js
     admin_html = admin.get("/admin").text
     assert "Up to ₹1,000" in admin_html
     assert "admin-add-age" in admin_html
+    assert "Boys Santa Group" not in admin_html
+    assert "Girls Santa Group" not in admin_html
 
     member_html = admin.get(f"/member/{alice_tok}").text
     assert "santa-wheel-canvas" in member_html
     assert "spinWheelAndReveal" in member_html
+    assert "custom-gift-photo-file" in member_html
+    assert "christmas-bg-stage" in member_html
+
+    # Verify custom product with non-Amazon link + uploaded base64 photo saves cleanly
+    custom_photo_res = admin.post(
+        f"/api/member/{alice_tok}/wishlist",
+        json={
+            "title": "Custom Hoodie from Myntra",
+            "price_inr": 899,
+            "amazon_url": "https://www.myntra.com/sweatshirts/example/12345/buy",
+            "image_url": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA==",
+            "priority": "must_have",
+        },
+    )
+    assert custom_photo_res.status_code == 200, custom_photo_res.text
+    assert custom_photo_res.json()["item"]["image_url"].startswith("data:image/jpeg;base64,")
 
     css_resp = admin.get("/static/css/styles.css")
     assert css_resp.status_code == 200

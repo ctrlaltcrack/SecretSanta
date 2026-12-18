@@ -91,26 +91,41 @@ a:hover {
 
 .bg-photo-slide {
   position: absolute;
-  inset: 0;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 50%;
   background-size: cover;
-  background-position: center 28%;
+  background-position: center 25%;
   background-repeat: no-repeat;
-  opacity: 0;
-  transform: scale(1.03);
-  transition: opacity 1.6s ease-in-out, transform 9s ease-out;
-}
-
-.bg-photo-slide.active {
   opacity: 1;
-  transform: scale(1);
+  transition: transform 2.4s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: transform;
 }
 
 .bg-photo-1 {
   background-image: url("/static/img/youth-bg-2.jpg");
+  transform: translateY(0%);
 }
 
 .bg-photo-2 {
   background-image: url("/static/img/youth-bg-1.jpg");
+  transform: translateY(100%);
+}
+
+.christmas-bg-stage.swapped .bg-photo-1 {
+  transform: translateY(100%);
+}
+
+.christmas-bg-stage.swapped .bg-photo-2 {
+  transform: translateY(0%);
+}
+
+@media (max-width: 640px) {
+  .bg-photo-slide {
+    background-size: cover;
+    background-position: center 20%;
+  }
 }
 
 .christmas-bg-vignette {
@@ -2202,8 +2217,8 @@ html[data-theme="santa-evergreen"] {
   --xmas-green-deep: #145233;
   --candy-stripe: repeating-linear-gradient(90deg, #e01432 0 26px, #ffffff 26px 34px, #c8102e 34px 48px, #1b6b43 48px 56px, #ffffff 56px 64px);
   --theme-vignette-bg:
-    radial-gradient(circle at 50% 22%, rgba(210, 18, 46, 0.42) 0%, rgba(118, 8, 24, 0.74) 85%),
-    linear-gradient(180deg, rgba(168, 12, 34, 0.64) 0%, rgba(120, 8, 26, 0.52) 55%, rgba(86, 6, 18, 0.72) 100%);
+    radial-gradient(circle at 50% 22%, rgba(210, 18, 46, 0.22) 0%, rgba(118, 8, 24, 0.46) 85%),
+    linear-gradient(180deg, rgba(168, 12, 34, 0.36) 0%, rgba(120, 8, 26, 0.28) 55%, rgba(86, 6, 18, 0.44) 100%);
   --theme-header-bg: linear-gradient(100deg, rgba(200, 16, 46, 0.98) 0%, rgba(165, 11, 36, 0.96) 68%, rgba(20, 90, 50, 0.95) 100%);
   --theme-footer-bg: linear-gradient(100deg, rgba(200, 16, 46, 0.98) 0%, rgba(165, 11, 36, 0.96) 68%, rgba(20, 90, 50, 0.95) 100%);
   --theme-glass-bg: linear-gradient(180deg, rgba(158, 12, 34, 0.78) 0%, rgba(102, 8, 22, 0.68) 100%);
@@ -2488,4 +2503,91 @@ html[data-theme="poinsettia"] {
     padding: 6px 10px;
     font-size: 0.72rem;
   }
+}
+
+/* High-Visibility Links for Member Portals, Wish Lists & Admin Cards */
+.glass-wizard-card a:not(.btn):not(.choice-pill) {
+  color: var(--gold-bright);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 700;
+}
+
+.glass-wizard-card a:not(.btn):not(.choice-pill):hover {
+  color: #ffffff;
+}
+
+.product-link-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 7px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  background: #fff5f6;
+  border: 1.5px solid rgba(200, 16, 46, 0.32);
+  font-size: 0.82rem;
+  line-height: 1.35;
+  word-break: break-all;
+}
+
+.product-link-bar a {
+  color: #a50b24;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.product-link-bar a:hover {
+  color: #c8102e;
+}
+
+.member-portal-link-box {
+  margin-top: 8px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.32);
+  border: 1px solid rgba(255, 213, 79, 0.45);
+  font-size: 0.8rem;
+  color: #fff8e7;
+  word-break: break-all;
+}
+
+.member-portal-link-box a {
+  color: var(--gold-bright) !important;
+  font-weight: 800;
+  text-decoration: underline;
+}
+
+.custom-photo-upload-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--surface-muted);
+  border: 1.5px dashed rgba(200, 16, 46, 0.35);
+}
+
+.custom-photo-preview-wrap {
+  display: none;
+  align-items: center;
+  gap: 12px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+
+.custom-photo-preview-wrap.visible {
+  display: flex;
+}
+
+.custom-photo-preview-img {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
 }

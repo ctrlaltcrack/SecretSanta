@@ -167,7 +167,7 @@
           <div>
             <div class="card-title">{{ member_name }}'s Private Wish List</div>
             <div class="card-subtitle" style="margin-bottom: 0;">
-              Add gifts from our 360+ Amazon.in catalog or paste any Amazon product link.
+              Pick gifts from our 360+ Amazon.in catalog, or add your own product by pasting any store link &amp; uploading a product photo.
             </div>
           </div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap; width: 100%;">
@@ -175,7 +175,7 @@
               🛍️ Pick from Amazon.in Catalog
             </button>
             <button type="button" class="btn btn-outline btn-sm" style="flex: 1 1 200px;" onclick="MemberApp.openCustomGiftModal()">
-              🔗 Paste Amazon Link / Custom
+              🔗 Add Own Product (Link &amp; Photo)
             </button>
           </div>
         </div>
@@ -265,16 +265,16 @@
   </div>
 </div>
 
-<!-- Modal 2: Paste Any Amazon.in URL / Add Custom Gift -->
+<!-- Modal 2: Add Own Product (Paste Link & Upload / Paste Photo) -->
 <div id="custom-gift-modal" class="modal-backdrop">
   <div class="modal-panel">
-    <div class="card-title">Add Amazon.in Link or Custom Gift</div>
-    <div class="card-subtitle">Paste any product link from Amazon.in (or add your own gift idea). Only your Secret Santa will see it!</div>
+    <div class="card-title">🔗 Add Your Own Product (Link &amp; Photo)</div>
+    <div class="card-subtitle">Paste any product link (Amazon, Flipkart, Myntra, or any website) and upload a product photo or paste an image link. Only your Secret Santa will see it!</div>
 
     <div class="form-group">
-      <label class="form-label">Amazon.in Product Link (Optional)</label>
+      <label class="form-label">Product Link (Amazon, Flipkart, Myntra, or Any Store)</label>
       <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-        <input type="url" id="custom-amazon-url" class="input-field" style="flex: 1 1 210px;" placeholder="https://www.amazon.in/dp/..." />
+        <input type="url" id="custom-amazon-url" class="input-field" style="flex: 1 1 210px;" placeholder="https://www.amazon.in/dp/... or any product link" />
         <button type="button" class="btn btn-outline btn-sm" onclick="MemberApp.autofillFromAmazonUrl()" style="min-height: 46px; white-space: nowrap;">
           ✨ Auto-Fill
         </button>
@@ -302,8 +302,40 @@
     </div>
 
     <div class="form-group">
-      <label class="form-label">Image URL (Optional)</label>
-      <input type="url" id="custom-gift-image" class="input-field" placeholder="https://m.media-amazon.com/images/I/..." />
+      <label class="form-label">Product Photo (Upload from Gallery / Device or Paste Image Link)</label>
+      <div class="custom-photo-upload-box">
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+          <label for="custom-gift-photo-file" class="btn btn-outline btn-sm" style="cursor: pointer; margin: 0;">
+            📷 Upload Product Photo
+          </label>
+          <input
+            type="file"
+            id="custom-gift-photo-file"
+            accept="image/*"
+            style="display: none;"
+            onchange="MemberApp.handleCustomPhotoFile(this)"
+          />
+          <span style="font-size: 0.78rem; color: var(--text-secondary);">Choose a screenshot or photo from your phone/PC</span>
+        </div>
+
+        <input
+          type="url"
+          id="custom-gift-image"
+          class="input-field"
+          placeholder="Or paste product photo URL (https://...)"
+          oninput="MemberApp.handleCustomPhotoUrlInput(this.value)"
+        />
+
+        <div id="custom-photo-preview-wrap" class="custom-photo-preview-wrap">
+          <img id="custom-photo-preview-img" class="custom-photo-preview-img" src="" alt="Product preview" />
+          <div style="flex: 1; min-width: 0; font-size: 0.82rem; font-weight: 700; color: var(--emerald);">
+            ✓ Product photo ready!
+          </div>
+          <button type="button" class="btn btn-danger btn-sm" onclick="MemberApp.clearCustomPhoto()">
+            ✕ Clear
+          </button>
+        </div>
+      </div>
     </div>
 
     <div class="form-group">

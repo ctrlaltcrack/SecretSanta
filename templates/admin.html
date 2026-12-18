@@ -10,15 +10,12 @@
       <div class="privacy-highlight-pill">👑 Super-Admin Control Center &bull; Logged in as <strong>{{ admin_username }}</strong></div>
       <h1 style="margin: 4px 0 6px; font-size: 1.85rem;">Salem Fellowship Youth &mdash; Admin Hub</h1>
       <div class="admin-hero-desc" style="font-size: 0.94rem; max-width: 660px;">
-        Create and manage your <strong>Boys Santa Group</strong> &amp; <strong>Girls Santa Group</strong>, inspect who picked whom (<strong>Drawer &rarr; Picker</strong>), view all member contacts &amp; login links, and check every opted wish list gift.
+        Create and manage your <strong>Secret Santa Group</strong>, inspect who picked whom (<strong>Drawer &rarr; Picker</strong>), view all member contacts &amp; login links, and check every opted wish list gift.
       </div>
     </div>
     <div class="portal-header-actions" style="flex-direction: row; flex-wrap: wrap; justify-content: flex-end;">
-      <button type="button" class="btn btn-primary btn-sm" onclick="AdminApp.openCreateModal('boys')">
-        👦 + New Boys Santa Group
-      </button>
-      <button type="button" class="btn btn-emerald btn-sm" onclick="AdminApp.openCreateModal('girls')">
-        👧 + New Girls Santa Group
+      <button type="button" class="btn btn-primary btn-sm" onclick="AdminApp.openCreateModal()">
+        🎄 + New Secret Santa Group
       </button>
       <button type="button" class="btn btn-outline btn-sm" onclick="AdminApp.openPasswordModal()">
         🔑 Password
@@ -33,21 +30,10 @@
   <div class="card glass-wizard-card" style="margin-bottom: 22px;">
     <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px;">
       <div>
-        <div class="card-title">🎄 Your Secret Santa Groups</div>
+        <div class="card-title">🎄 Your Secret Santa Group (<span id="count-all">0</span>)</div>
         <div class="card-subtitle" style="margin-bottom: 0;">
-          All your saved Boys &amp; Girls groups stay here every time you log in. Tap any group to inspect all pairings &amp; gifts.
+          Your saved Secret Santa group stays here every time you log in. Tap to inspect all pairings &amp; gifts.
         </div>
-      </div>
-      <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-        <button type="button" class="cat-chip active" data-filter="all" onclick="AdminApp.setCategoryFilter('all')">
-          All (<span id="count-all">0</span>)
-        </button>
-        <button type="button" class="cat-chip" data-filter="boys" onclick="AdminApp.setCategoryFilter('boys')">
-          👦 Boys Group (<span id="count-boys">0</span>)
-        </button>
-        <button type="button" class="cat-chip" data-filter="girls" onclick="AdminApp.setCategoryFilter('girls')">
-          👧 Girls Group (<span id="count-girls">0</span>)
-        </button>
       </div>
     </div>
 
@@ -115,36 +101,21 @@
   </div>
 </div>
 
-<!-- Modal 1: Create New Boys / Girls Santa Group -->
+<!-- Modal 1: Create New Secret Santa Group -->
 <div id="admin-create-modal" class="modal-backdrop">
   <div class="modal-panel modal-wide admin-glass-modal glass-wizard-card">
     <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px;">
       <div>
         <div class="card-title" style="margin-bottom: 2px;">🎄 Create Secret Santa Group</div>
-        <div class="card-subtitle" style="margin-bottom: 0;">Set up a Boys Santa Group or Girls Santa Group with all member details.</div>
+        <div class="card-subtitle" style="margin-bottom: 0;">Set up your unified Salem Fellowship Youth Secret Santa group with all member details.</div>
       </div>
       <button type="button" class="btn btn-secondary btn-sm" onclick="AdminApp.closeCreateModal()">✕ Close</button>
-    </div>
-
-    <div class="form-group">
-      <label class="form-label">Select Santa Group Category *</label>
-      <div class="pill-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
-        <button type="button" class="choice-pill active" data-create-cat="boys" onclick="AdminApp.selectCreateCategory('boys')">
-          <span>👦 Boys Group</span><span>✓</span>
-        </button>
-        <button type="button" class="choice-pill" data-create-cat="girls" onclick="AdminApp.selectCreateCategory('girls')">
-          <span>👧 Girls Group</span><span></span>
-        </button>
-        <button type="button" class="choice-pill" data-create-cat="general" onclick="AdminApp.selectCreateCategory('general')">
-          <span>🎄 Custom Group</span><span></span>
-        </button>
-      </div>
     </div>
 
     <div class="form-two-col">
       <div class="form-group">
         <label class="form-label">Group Title *</label>
-        <input type="text" id="create-group-title" class="input-field" value="Salem Fellowship Youth — Boys Secret Santa" />
+        <input type="text" id="create-group-title" class="input-field" value="Salem Fellowship Youth Secret Santa" />
       </div>
       <div class="form-group">
         <label class="form-label">Celebration Date *</label>
