@@ -2396,9 +2396,76 @@ html[data-theme="poinsettia"] {
 }
 
 .card.glass-wizard-card,
-#admin-app .portal-header-card.glass-wizard-card,
+.portal-header-card.glass-wizard-card,
+.draw-stage.glass-wizard-card,
+.filter-bar.glass-wizard-card,
 .modal-panel.admin-glass-modal.glass-wizard-card {
   background: var(--theme-glass-bg);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1.5px solid rgba(212, 175, 55, 0.48);
+  border-top: 1.5px solid rgba(255, 213, 79, 0.62);
+  box-shadow: 0 14px 36px rgba(18, 2, 7, 0.35);
+  color: #ffffff;
+}
+
+.portal-header-card.glass-wizard-card h1 {
+  color: #ffffff;
+  text-shadow: 0 2px 10px rgba(35, 3, 10, 0.7);
+}
+
+.glass-wizard-card .admin-hero-desc {
+  color: #fff6e5;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+}
+
+.glass-wizard-card .meta-chip {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff6e5;
+  border-color: rgba(255, 213, 79, 0.42);
+}
+
+.glass-wizard-card .select-field option {
+  color: #1f1215;
+  background: #ffffff;
+}
+
+.glass-wizard-card .wishlist-card,
+.glass-wizard-card .roster-row,
+.glass-wizard-card .chat-box,
+.glass-wizard-card .custom-photo-upload-box,
+.glass-wizard-card .gift-card {
+  color: var(--text-main);
+}
+
+.glass-wizard-card .wishlist-card a:not(.btn),
+.glass-wizard-card .roster-row a:not(.btn) {
+  color: #a50b24;
+}
+
+.glass-wizard-card .btn-outline {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff8e7;
+  border-color: rgba(255, 213, 79, 0.55);
+}
+
+.glass-wizard-card .btn-outline:hover {
+  background: var(--gold);
+  color: var(--burgundy-deep);
+  border-color: var(--gold-bright);
+}
+
+.glass-wizard-card .wishlist-card .btn-outline,
+.glass-wizard-card .custom-photo-upload-box .btn-outline {
+  background: #ffffff;
+  color: var(--burgundy);
+  border-color: var(--burgundy);
+}
+
+.glass-wizard-card .wishlist-card .btn-outline:hover,
+.glass-wizard-card .custom-photo-upload-box .btn-outline:hover {
+  background: var(--burgundy);
+  color: #ffffff;
 }
 
 .bg-switcher-btn {

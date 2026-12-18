@@ -5,18 +5,18 @@
 {% block content %}
 <div id="member-app" data-token="{{ access_token }}">
   <!-- Celebration Header -->
-  <div class="portal-header-card">
+  <div class="portal-header-card glass-wizard-card">
     <div>
       <div class="privacy-highlight-pill">🎅 Salem Fellowship Youth &bull; <strong>{{ member_name }}</strong></div>
       <h1 id="mem-group-title" style="margin: 4px 0 6px; font-size: 1.75rem;">{{ group_title }}</h1>
-      <div id="mem-welcome-msg" style="color: var(--text-secondary); font-size: 0.94rem; max-width: 650px;"></div>
+      <div id="mem-welcome-msg" class="admin-hero-desc" style="font-size: 0.94rem; max-width: 650px;"></div>
       <div class="meta-chips" id="mem-meta-chips"></div>
     </div>
     <div id="mem-org-link-wrap" class="portal-header-actions"></div>
   </div>
 
   <!-- Stage A: Interactive Christmas Spinning Wheel Draw -->
-  <div id="draw-reveal-stage" class="draw-stage" style="display: none;">
+  <div id="draw-reveal-stage" class="draw-stage glass-wizard-card" style="display: none;">
     <div style="font-size: 0.82rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-bright);">
       🎄 Salem Fellowship Youth &bull; Wheel of Secret Santa ✨
     </div>
@@ -49,7 +49,7 @@
   </div>
 
   <!-- Stage B: Waiting for Organiser Draw -->
-  <div id="draw-pending-stage" class="draw-stage" style="display: none;">
+  <div id="draw-pending-stage" class="draw-stage glass-wizard-card" style="display: none;">
     <div style="font-size: 3rem;">⏳</div>
     <h2 style="margin: 10px 0 6px; font-size: 1.55rem;">The Wheel Is Being Prepared!</h2>
     <p style="color: #fff3db; max-width: 460px; margin: 0 auto; font-size: 0.94rem;">
@@ -95,7 +95,7 @@
 
   <!-- TAB 1: MY GIFTEE'S PRIVATE WISH LIST & ANONYMOUS Q&A -->
   <section id="tab-panel-giftee">
-    <div id="giftee-locked-notice" class="card" style="display: none; text-align: center; padding: 34px 20px;">
+    <div id="giftee-locked-notice" class="card glass-wizard-card" style="display: none; text-align: center; padding: 34px 20px;">
       <div style="font-size: 2.5rem; margin-bottom: 8px;">🎩</div>
       <div class="card-title">Draw your name first to unlock your giftee's private wish list!</div>
       <div class="card-subtitle" style="margin-bottom: 0;">
@@ -113,7 +113,7 @@
       </div>
 
       <div class="portal-two-col">
-        <div class="card">
+        <div class="card glass-wizard-card">
           <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;">
             <div>
               <div class="card-title"><span class="js-recipient-name">Giftee</span>'s Private Wish List</div>
@@ -130,7 +130,7 @@
         </div>
 
         <!-- Anonymous Q&A to Giftee -->
-        <div class="card">
+        <div class="card glass-wizard-card">
           <div class="card-title" style="font-size: 1.12rem;">🕵️ Ask <span class="js-recipient-name">Giftee</span> Anonymously</div>
           <div class="card-subtitle">
             Need their size, favorite color, or a gift hint? Your identity stays 100% secret!
@@ -162,7 +162,7 @@
     </div>
 
     <div class="portal-two-col">
-      <div class="card">
+      <div class="card glass-wizard-card">
         <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px;">
           <div>
             <div class="card-title">{{ member_name }}'s Private Wish List</div>
@@ -184,7 +184,7 @@
       </div>
 
       <!-- Anonymous Questions FROM My Secret Santa -->
-      <div class="card">
+      <div class="card glass-wizard-card">
         <div class="card-title" style="font-size: 1.12rem;">🎅 Messages from Your Secret Santa</div>
         <div class="card-subtitle">
           Reply to anonymous hint questions from the person who picked your name!
@@ -206,7 +206,7 @@
 
   <!-- TAB 3: GROUP PLAYERS & PRIVACY MATRIX -->
   <section id="tab-panel-roster" style="display: none;">
-    <div class="card">
+    <div class="card glass-wizard-card">
       <div class="card-title">Salem Fellowship Youth Players &amp; Privacy Matrix</div>
       <div class="card-subtitle">
         In Salem Fellowship Youth Secret Santa, wish lists are strictly private — you can ONLY access your own wish list and the wish list of the 1 person you picked.
@@ -218,7 +218,7 @@
 
 <!-- Modal 1: Embedded 360+ Amazon.in Gift Finder Picker -->
 <div id="catalog-picker-modal" class="modal-backdrop">
-  <div class="modal-panel modal-wide">
+  <div class="modal-panel modal-wide admin-glass-modal glass-wizard-card">
     <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px;">
       <div>
         <div class="card-title" style="margin-bottom: 2px;">🛍️ Amazon.in Gift Finder (360+ Gifts)</div>
@@ -267,7 +267,7 @@
 
 <!-- Modal 2: Add Own Product (Paste Link & Upload / Paste Photo) -->
 <div id="custom-gift-modal" class="modal-backdrop">
-  <div class="modal-panel">
+  <div class="modal-panel admin-glass-modal glass-wizard-card">
     <div class="card-title">🔗 Add Your Own Product (Link &amp; Photo)</div>
     <div class="card-subtitle">Paste any product link (Amazon, Flipkart, Myntra, or any website) and upload a product photo or paste an image link. Only your Secret Santa will see it!</div>
 
