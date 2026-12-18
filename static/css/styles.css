@@ -95,24 +95,48 @@ a:hover {
   right: 0;
   top: 0;
   height: 50%;
-  background-size: cover;
-  background-position: center 25%;
-  background-repeat: no-repeat;
+  overflow: hidden;
   opacity: 1;
   transition: transform 2.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 1.4s ease;
   will-change: transform, opacity;
 }
 
+/* Soft blurred ambient fill behind the uncropped photo so there are no harsh empty bars */
+.bg-photo-slide::before {
+  content: "";
+  position: absolute;
+  inset: -16px;
+  background-image: var(--slide-img);
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  filter: blur(18px) brightness(0.6);
+  transform: scale(1.06);
+  z-index: 0;
+}
+
+/* Crisp, 100% uncropped group photo — zero cutting on mobile or desktop */
+.bg-photo-slide::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--slide-img);
+  background-size: contain;
+  background-position: center center;
+  background-repeat: no-repeat;
+  z-index: 1;
+}
+
 .bg-photo-1 {
-  background-image: url("/static/img/youth-bg-2.jpg");
+  --slide-img: url("/static/img/youth-bg-1.jpg");
 }
 
 .bg-photo-2 {
-  background-image: url("/static/img/youth-bg-1.jpg");
+  --slide-img: url("/static/img/youth-bg-2.jpg");
 }
 
 .bg-photo-3 {
-  background-image: url("/static/img/youth-bg-3.jpg");
+  --slide-img: url("/static/img/youth-bg-3.jpg");
 }
 
 .bg-photo-slide.pos-top {
@@ -134,9 +158,9 @@ a:hover {
 }
 
 @media (max-width: 640px) {
-  .bg-photo-slide {
-    background-size: cover;
-    background-position: center 20%;
+  .bg-photo-slide::after {
+    background-size: contain;
+    background-position: center center;
   }
 }
 
