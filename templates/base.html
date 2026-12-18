@@ -26,10 +26,11 @@
   </script>
 </head>
 <body>
-  <!-- Salem Fellowship Youth Dual Split Top/Bottom Background Stage -->
+  <!-- Salem Fellowship Youth 3-Photo Top/Bottom Swapping Background Stage -->
   <div id="christmas-bg-stage" class="christmas-bg-stage" aria-hidden="true">
-    <div id="bg-slide-1" class="bg-photo-slide bg-photo-1"></div>
-    <div id="bg-slide-2" class="bg-photo-slide bg-photo-2"></div>
+    <div id="bg-slide-1" class="bg-photo-slide bg-photo-1 pos-top"></div>
+    <div id="bg-slide-2" class="bg-photo-slide bg-photo-2 pos-bottom"></div>
+    <div id="bg-slide-3" class="bg-photo-slide bg-photo-3 pos-queued"></div>
   </div>
   <div class="christmas-bg-vignette" aria-hidden="true"></div>
   <div id="snowfall-layer" class="snowfall-layer" aria-hidden="true"></div>
@@ -150,13 +151,29 @@
   <div id="toast-container" class="toast-container"></div>
 
   <script>
-    // Dual Salem Fellowship Youth Top/Bottom Position Swapper
+    // 3-Photo Salem Fellowship Youth Top/Bottom Position Swapper
     (function() {
-      const stage = document.getElementById("christmas-bg-stage");
+      const slides = [
+        document.getElementById("bg-slide-1"),
+        document.getElementById("bg-slide-2"),
+        document.getElementById("bg-slide-3"),
+      ].filter(Boolean);
+      let step = 0;
+      function applyBgPositions() {
+        slides.forEach((el, idx) => {
+          el.classList.remove("pos-top", "pos-bottom", "pos-queued");
+          if (idx === step % slides.length) el.classList.add("pos-top");
+          else if (idx === (step + 1) % slides.length) el.classList.add("pos-bottom");
+          else el.classList.add("pos-queued");
+        });
+      }
       window.toggleYouthBackground = function() {
-        if (stage) stage.classList.toggle("swapped");
+        if (!slides.length) return;
+        step = (step + 1) % slides.length;
+        applyBgPositions();
       };
-      setInterval(() => window.toggleYouthBackground(), 9000);
+      applyBgPositions();
+      setInterval(() => window.toggleYouthBackground(), 8500);
 
       // Gentle Snowflakes & Christmas Sparkles
       const snowWrap = document.getElementById("snowfall-layer");

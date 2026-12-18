@@ -99,26 +99,38 @@ a:hover {
   background-position: center 25%;
   background-repeat: no-repeat;
   opacity: 1;
-  transition: transform 2.4s cubic-bezier(0.4, 0, 0.2, 1);
-  will-change: transform;
+  transition: transform 2.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 1.4s ease;
+  will-change: transform, opacity;
 }
 
 .bg-photo-1 {
   background-image: url("/static/img/youth-bg-2.jpg");
-  transform: translateY(0%);
 }
 
 .bg-photo-2 {
   background-image: url("/static/img/youth-bg-1.jpg");
-  transform: translateY(100%);
 }
 
-.christmas-bg-stage.swapped .bg-photo-1 {
-  transform: translateY(100%);
+.bg-photo-3 {
+  background-image: url("/static/img/youth-bg-3.jpg");
 }
 
-.christmas-bg-stage.swapped .bg-photo-2 {
+.bg-photo-slide.pos-top {
   transform: translateY(0%);
+  opacity: 1;
+  z-index: 2;
+}
+
+.bg-photo-slide.pos-bottom {
+  transform: translateY(100%);
+  opacity: 1;
+  z-index: 2;
+}
+
+.bg-photo-slide.pos-queued {
+  transform: translateY(200%);
+  opacity: 0;
+  z-index: 1;
 }
 
 @media (max-width: 640px) {

@@ -395,6 +395,7 @@ def test_anonymous_qa_and_html_routes():
     assert admin.get("/static/img/salem-fellowship-logo.png").status_code == 200
     assert admin.get("/static/img/youth-bg-1.jpg").status_code == 200
     assert admin.get("/static/img/youth-bg-2.jpg").status_code == 200
+    assert admin.get("/static/img/youth-bg-3.jpg").status_code == 200
 
     admin_js = admin.get("/static/js/admin.js").text
     assert "Secret Santa Group" in admin_js
