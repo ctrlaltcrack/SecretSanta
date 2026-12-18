@@ -133,15 +133,15 @@ a:hover {
 }
 
 .bg-photo-1 {
-  --slide-img: url("/static/img/youth-bg-1.jpg?v=4");
+  --slide-img: url("/static/img/youth-bg-1.jpg?v=5");
 }
 
 .bg-photo-2 {
-  --slide-img: url("/static/img/youth-bg-2.jpg?v=4");
+  --slide-img: url("/static/img/youth-bg-2.jpg?v=5");
 }
 
 .bg-photo-3 {
-  --slide-img: url("/static/img/youth-bg-3.jpg?v=4");
+  --slide-img: url("/static/img/youth-bg-3.jpg?v=5");
 }
 
 .bg-photo-slide.pos-top {
