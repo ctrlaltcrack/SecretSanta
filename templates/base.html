@@ -17,7 +17,7 @@
     rel="stylesheet"
   />
   <title>{% block title %}Salem Fellowship Youth Secret Santa{% endblock %}</title>
-  <link rel="stylesheet" href="/static/css/styles.css" />
+  <link rel="stylesheet" href="/static/css/styles.css?v=4" />
   <script>
     (function() {
       var saved = localStorage.getItem("salem_xmas_theme") || "santa-evergreen";
@@ -28,9 +28,15 @@
 <body>
   <!-- Salem Fellowship Youth 3-Photo Top/Bottom Swapping Background Stage -->
   <div id="christmas-bg-stage" class="christmas-bg-stage" aria-hidden="true">
-    <div id="bg-slide-1" class="bg-photo-slide bg-photo-1 pos-top"></div>
-    <div id="bg-slide-2" class="bg-photo-slide bg-photo-2 pos-bottom"></div>
-    <div id="bg-slide-3" class="bg-photo-slide bg-photo-3 pos-queued"></div>
+    <div id="bg-slide-1" class="bg-photo-slide bg-photo-1 pos-top">
+      <img src="/static/img/youth-bg-1.jpg?v=4" alt="" class="bg-photo-img" />
+    </div>
+    <div id="bg-slide-2" class="bg-photo-slide bg-photo-2 pos-bottom">
+      <img src="/static/img/youth-bg-2.jpg?v=4" alt="" class="bg-photo-img" />
+    </div>
+    <div id="bg-slide-3" class="bg-photo-slide bg-photo-3 pos-queued">
+      <img src="/static/img/youth-bg-3.jpg?v=4" alt="" class="bg-photo-img" />
+    </div>
   </div>
   <div class="christmas-bg-vignette" aria-hidden="true"></div>
   <div id="snowfall-layer" class="snowfall-layer" aria-hidden="true"></div>

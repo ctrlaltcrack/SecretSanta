@@ -83,7 +83,10 @@ a:hover {
    ========================================================================== */
 .christmas-bg-stage {
   position: fixed;
-  inset: 0;
+  top: 74px;
+  left: 0;
+  right: 0;
+  bottom: 0;
   z-index: -3;
   overflow: hidden;
   background: var(--burgundy-deep);
@@ -96,6 +99,9 @@ a:hover {
   top: 0;
   height: 50%;
   overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   opacity: 1;
   transition: transform 2.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 1.4s ease;
   will-change: transform, opacity;
@@ -105,38 +111,37 @@ a:hover {
 .bg-photo-slide::before {
   content: "";
   position: absolute;
-  inset: -16px;
+  inset: -18px;
   background-image: var(--slide-img);
   background-size: cover;
   background-position: center center;
   background-repeat: no-repeat;
-  filter: blur(18px) brightness(0.6);
+  filter: blur(18px) brightness(0.58);
   transform: scale(1.06);
   z-index: 0;
 }
 
-/* Crisp, 100% uncropped group photo — zero cutting on mobile or desktop */
-.bg-photo-slide::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: var(--slide-img);
-  background-size: contain;
-  background-position: center center;
-  background-repeat: no-repeat;
+/* Crisp, 100% uncropped full group photo — zero cutting on mobile or desktop */
+.bg-photo-img {
+  position: relative;
   z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center center;
+  display: block;
 }
 
 .bg-photo-1 {
-  --slide-img: url("/static/img/youth-bg-1.jpg");
+  --slide-img: url("/static/img/youth-bg-1.jpg?v=4");
 }
 
 .bg-photo-2 {
-  --slide-img: url("/static/img/youth-bg-2.jpg");
+  --slide-img: url("/static/img/youth-bg-2.jpg?v=4");
 }
 
 .bg-photo-3 {
-  --slide-img: url("/static/img/youth-bg-3.jpg");
+  --slide-img: url("/static/img/youth-bg-3.jpg?v=4");
 }
 
 .bg-photo-slide.pos-top {
@@ -158,9 +163,16 @@ a:hover {
 }
 
 @media (max-width: 640px) {
-  .bg-photo-slide::after {
-    background-size: contain;
-    background-position: center center;
+  .christmas-bg-stage {
+    top: 108px;
+  }
+
+  .bg-photo-slide.pos-top .bg-photo-img {
+    object-position: center bottom;
+  }
+
+  .bg-photo-slide.pos-bottom .bg-photo-img {
+    object-position: center top;
   }
 }
 
