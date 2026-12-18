@@ -1581,9 +1581,9 @@ a:hover {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(28, 4, 11, 0.65);
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
+  background: rgba(24, 4, 10, 0.34);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
   display: none;
   align-items: center;
   justify-content: center;
@@ -2229,11 +2229,12 @@ html[data-theme="santa-evergreen"] {
   --xmas-green-deep: #145233;
   --candy-stripe: repeating-linear-gradient(90deg, #e01432 0 26px, #ffffff 26px 34px, #c8102e 34px 48px, #1b6b43 48px 56px, #ffffff 56px 64px);
   --theme-vignette-bg:
-    radial-gradient(circle at 50% 22%, rgba(210, 18, 46, 0.22) 0%, rgba(118, 8, 24, 0.46) 85%),
-    linear-gradient(180deg, rgba(168, 12, 34, 0.36) 0%, rgba(120, 8, 26, 0.28) 55%, rgba(86, 6, 18, 0.44) 100%);
+    radial-gradient(circle at 50% 22%, rgba(210, 18, 46, 0.08) 0%, rgba(118, 8, 24, 0.24) 85%),
+    linear-gradient(180deg, rgba(168, 12, 34, 0.16) 0%, rgba(120, 8, 26, 0.1) 55%, rgba(86, 6, 18, 0.22) 100%);
   --theme-header-bg: linear-gradient(100deg, rgba(200, 16, 46, 0.98) 0%, rgba(165, 11, 36, 0.96) 68%, rgba(20, 90, 50, 0.95) 100%);
   --theme-footer-bg: linear-gradient(100deg, rgba(200, 16, 46, 0.98) 0%, rgba(165, 11, 36, 0.96) 68%, rgba(20, 90, 50, 0.95) 100%);
-  --theme-glass-bg: linear-gradient(180deg, rgba(158, 12, 34, 0.78) 0%, rgba(102, 8, 22, 0.68) 100%);
+  --theme-glass-bg: linear-gradient(180deg, rgba(145, 10, 30, 0.22) 0%, rgba(92, 6, 20, 0.18) 100%);
+  --theme-modal-glass-bg: linear-gradient(180deg, rgba(120, 8, 24, 0.72) 0%, rgba(72, 5, 16, 0.68) 100%);
   --theme-pill-bg: rgba(158, 12, 34, 0.94);
 }
 
@@ -2265,11 +2266,12 @@ html[data-theme="candlelight-pine"] {
   --xmas-green-deep: #10281e;
   --candy-stripe: repeating-linear-gradient(90deg, #b81d33 0 22px, #fff3d1 22px 30px, #1e5631 30px 52px, #e6b84c 52px 60px);
   --theme-vignette-bg:
-    radial-gradient(circle at 50% 25%, rgba(230, 184, 76, 0.16) 0%, rgba(16, 40, 30, 0.76) 85%),
-    linear-gradient(180deg, rgba(16, 40, 30, 0.68) 0%, rgba(20, 48, 34, 0.48) 50%, rgba(16, 40, 30, 0.76) 100%);
+    radial-gradient(circle at 50% 25%, rgba(230, 184, 76, 0.06) 0%, rgba(16, 40, 30, 0.26) 85%),
+    linear-gradient(180deg, rgba(16, 40, 30, 0.18) 0%, rgba(20, 48, 34, 0.12) 50%, rgba(16, 40, 30, 0.24) 100%);
   --theme-header-bg: linear-gradient(100deg, rgba(16, 40, 30, 0.97) 0%, rgba(30, 86, 49, 0.95) 58%, rgba(148, 21, 39, 0.94) 100%);
   --theme-footer-bg: linear-gradient(100deg, rgba(16, 40, 30, 0.97) 0%, rgba(30, 86, 49, 0.95) 58%, rgba(148, 21, 39, 0.94) 100%);
-  --theme-glass-bg: linear-gradient(180deg, rgba(16, 40, 30, 0.76) 0%, rgba(30, 86, 49, 0.6) 100%);
+  --theme-glass-bg: linear-gradient(180deg, rgba(16, 40, 30, 0.22) 0%, rgba(24, 62, 38, 0.18) 100%);
+  --theme-modal-glass-bg: linear-gradient(180deg, rgba(16, 40, 30, 0.74) 0%, rgba(24, 62, 38, 0.68) 100%);
   --theme-pill-bg: rgba(16, 40, 30, 0.92);
 }
 
@@ -2301,11 +2303,12 @@ html[data-theme="peppermint"] {
   --xmas-green-deep: #16794b;
   --candy-stripe: repeating-linear-gradient(90deg, #e11d38 0 18px, #ffffff 18px 30px, #16794b 30px 48px, #ffffff 48px 60px);
   --theme-vignette-bg:
-    radial-gradient(circle at 50% 25%, rgba(225, 29, 56, 0.38) 0%, rgba(128, 12, 28, 0.74) 85%),
-    linear-gradient(180deg, rgba(178, 16, 40, 0.62) 0%, rgba(138, 14, 34, 0.48) 55%, rgba(94, 11, 21, 0.7) 100%);
+    radial-gradient(circle at 50% 25%, rgba(225, 29, 56, 0.08) 0%, rgba(128, 12, 28, 0.24) 85%),
+    linear-gradient(180deg, rgba(178, 16, 40, 0.16) 0%, rgba(138, 14, 34, 0.1) 55%, rgba(94, 11, 21, 0.22) 100%);
   --theme-header-bg: linear-gradient(100deg, rgba(225, 29, 56, 0.98) 0%, rgba(190, 18, 43, 0.96) 72%, rgba(22, 121, 75, 0.95) 100%);
   --theme-footer-bg: linear-gradient(100deg, rgba(225, 29, 56, 0.98) 0%, rgba(190, 18, 43, 0.96) 72%, rgba(22, 121, 75, 0.95) 100%);
-  --theme-glass-bg: linear-gradient(180deg, rgba(168, 14, 38, 0.78) 0%, rgba(118, 10, 26, 0.68) 100%);
+  --theme-glass-bg: linear-gradient(180deg, rgba(155, 14, 36, 0.22) 0%, rgba(94, 11, 21, 0.18) 100%);
+  --theme-modal-glass-bg: linear-gradient(180deg, rgba(135, 12, 32, 0.74) 0%, rgba(86, 8, 20, 0.68) 100%);
   --theme-pill-bg: rgba(168, 14, 38, 0.94);
 }
 
@@ -2337,11 +2340,12 @@ html[data-theme="gingerbread"] {
   --xmas-green-deep: #2d6a4f;
   --candy-stripe: repeating-linear-gradient(90deg, #b91c2c 0 20px, #fff9f2 20px 28px, #d98a3c 28px 46px, #2d6a4f 46px 60px);
   --theme-vignette-bg:
-    radial-gradient(circle at 50% 25%, rgba(217, 138, 60, 0.22) 0%, rgba(43, 24, 16, 0.78) 85%),
-    linear-gradient(180deg, rgba(43, 24, 16, 0.68) 0%, rgba(64, 35, 20, 0.5) 50%, rgba(45, 106, 79, 0.62) 100%);
+    radial-gradient(circle at 50% 25%, rgba(217, 138, 60, 0.08) 0%, rgba(43, 24, 16, 0.26) 85%),
+    linear-gradient(180deg, rgba(43, 24, 16, 0.18) 0%, rgba(64, 35, 20, 0.12) 50%, rgba(43, 24, 16, 0.24) 100%);
   --theme-header-bg: linear-gradient(100deg, rgba(43, 24, 16, 0.97) 0%, rgba(120, 56, 26, 0.95) 52%, rgba(45, 106, 79, 0.95) 100%);
   --theme-footer-bg: linear-gradient(100deg, rgba(43, 24, 16, 0.97) 0%, rgba(120, 56, 26, 0.95) 52%, rgba(45, 106, 79, 0.95) 100%);
-  --theme-glass-bg: linear-gradient(180deg, rgba(43, 24, 16, 0.78) 0%, rgba(92, 46, 24, 0.62) 100%);
+  --theme-glass-bg: linear-gradient(180deg, rgba(43, 24, 16, 0.24) 0%, rgba(72, 36, 18, 0.18) 100%);
+  --theme-modal-glass-bg: linear-gradient(180deg, rgba(43, 24, 16, 0.76) 0%, rgba(72, 36, 18, 0.7) 100%);
   --theme-pill-bg: rgba(43, 24, 16, 0.92);
 }
 
@@ -2373,11 +2377,12 @@ html[data-theme="poinsettia"] {
   --xmas-green-deep: #145a32;
   --candy-stripe: repeating-linear-gradient(90deg, #d91e36 0 22px, #fffdf7 22px 30px, #145a32 30px 52px, #f0d27a 52px 60px);
   --theme-vignette-bg:
-    radial-gradient(circle at 50% 25%, rgba(217, 30, 54, 0.4) 0%, rgba(110, 10, 28, 0.75) 85%),
-    linear-gradient(180deg, rgba(160, 14, 36, 0.65) 0%, rgba(112, 10, 28, 0.52) 55%, rgba(76, 8, 20, 0.72) 100%);
+    radial-gradient(circle at 50% 25%, rgba(217, 30, 54, 0.08) 0%, rgba(110, 10, 28, 0.24) 85%),
+    linear-gradient(180deg, rgba(160, 14, 36, 0.16) 0%, rgba(112, 10, 28, 0.1) 55%, rgba(76, 8, 20, 0.22) 100%);
   --theme-header-bg: linear-gradient(100deg, rgba(217, 30, 54, 0.98) 0%, rgba(162, 16, 38, 0.96) 72%, rgba(20, 90, 50, 0.95) 100%);
   --theme-footer-bg: linear-gradient(100deg, rgba(217, 30, 54, 0.98) 0%, rgba(162, 16, 38, 0.96) 72%, rgba(20, 90, 50, 0.95) 100%);
-  --theme-glass-bg: linear-gradient(180deg, rgba(148, 14, 34, 0.78) 0%, rgba(92, 8, 22, 0.68) 100%);
+  --theme-glass-bg: linear-gradient(180deg, rgba(138, 12, 32, 0.22) 0%, rgba(86, 8, 20, 0.18) 100%);
+  --theme-modal-glass-bg: linear-gradient(180deg, rgba(120, 10, 28, 0.74) 0%, rgba(76, 8, 20, 0.68) 100%);
   --theme-pill-bg: rgba(148, 14, 34, 0.94);
 }
 
@@ -2398,25 +2403,54 @@ html[data-theme="poinsettia"] {
 .card.glass-wizard-card,
 .portal-header-card.glass-wizard-card,
 .draw-stage.glass-wizard-card,
-.filter-bar.glass-wizard-card,
-.modal-panel.admin-glass-modal.glass-wizard-card {
+.filter-bar.glass-wizard-card {
   background: var(--theme-glass-bg);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1.5px solid rgba(212, 175, 55, 0.48);
-  border-top: 1.5px solid rgba(255, 213, 79, 0.62);
-  box-shadow: 0 14px 36px rgba(18, 2, 7, 0.35);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1.5px solid rgba(255, 213, 79, 0.58);
+  border-top: 1.5px solid rgba(255, 213, 79, 0.78);
+  box-shadow: 0 12px 32px rgba(18, 2, 7, 0.28);
   color: #ffffff;
 }
 
-.portal-header-card.glass-wizard-card h1 {
+.modal-panel.admin-glass-modal.glass-wizard-card {
+  background: var(--theme-modal-glass-bg, rgba(96, 8, 22, 0.72));
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border: 1.5px solid rgba(255, 213, 79, 0.62);
+  box-shadow: 0 18px 42px rgba(18, 2, 7, 0.45);
   color: #ffffff;
-  text-shadow: 0 2px 10px rgba(35, 3, 10, 0.7);
 }
 
-.glass-wizard-card .admin-hero-desc {
-  color: #fff6e5;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+.portal-header-card.glass-wizard-card h1,
+.glass-wizard-card .card-title {
+  color: #ffffff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9), 0 1px 3px rgba(0, 0, 0, 0.95);
+}
+
+.glass-wizard-card .admin-hero-desc,
+.glass-wizard-card .card-subtitle {
+  color: #fffaf0;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9), 0 1px 3px rgba(0, 0, 0, 0.95);
+}
+
+.glass-wizard-card .form-label {
+  color: var(--gold-bright);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+}
+
+.glass-wizard-card .input-field,
+.glass-wizard-card .select-field,
+.glass-wizard-card .textarea-field {
+  background: rgba(18, 4, 9, 0.56);
+  color: #ffffff;
+  border: 1.5px solid rgba(255, 213, 79, 0.62);
+}
+
+.glass-wizard-card .input-field:focus,
+.glass-wizard-card .select-field:focus,
+.glass-wizard-card .textarea-field:focus {
+  background: rgba(18, 4, 9, 0.72);
 }
 
 .glass-wizard-card .meta-chip {
