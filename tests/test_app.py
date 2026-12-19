@@ -458,6 +458,29 @@ def test_anonymous_qa_and_html_routes():
     )
     assert no_email_add.status_code == 200, no_email_add.text
 
+    # Verify Admin Registrations Dashboard API & Excel (.xlsx) Export
+    assert anon_reg.get("/api/admin/registrations").status_code == 401
+    assert anon_reg.get("/api/admin/registrations/export.xlsx").status_code == 401
+
+    reg_dash = admin.get("/api/admin/registrations")
+    assert reg_dash.status_code == 200
+    reg_data = reg_dash.json()
+    assert reg_data["total_registered"] >= 5
+    reg_names = {r["name"] for r in reg_data["registrations"]}
+    assert {"Alice", "Bob", "Charlie", "Grace", "Hannah"}.issubset(reg_names)
+
+    xlsx_resp = admin.get("/api/admin/registrations/export.xlsx")
+    assert xlsx_resp.status_code == 200
+    assert "spreadsheetml.sheet" in xlsx_resp.headers["content-type"]
+    assert "salem_secret_santa_registrations.xlsx" in xlsx_resp.headers["content-disposition"]
+    import io, zipfile
+    with zipfile.ZipFile(io.BytesIO(xlsx_resp.content)) as zf:
+        assert "xl/worksheets/sheet1.xml" in zf.namelist()
+        sheet_xml = zf.read("xl/worksheets/sheet1.xml").decode("utf-8")
+        assert "Grace" in sheet_xml
+        assert "9876599901" in sheet_xml
+        assert "Hannah" in sheet_xml
+
     css_resp = admin.get("/static/css/styles.css")
     assert css_resp.status_code == 200
     css_low = css_resp.text.lower()

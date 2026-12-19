@@ -2740,3 +2740,81 @@ html[data-theme="poinsettia"] {
   border: 1px solid var(--border);
   flex-shrink: 0;
 }
+
+/* Admin Registrations Dashboard (KPI Tiles + Excel-Style Table) */
+.reg-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.reg-kpi-box {
+  background: rgba(18, 4, 9, 0.52);
+  border: 1px solid rgba(255, 213, 79, 0.45);
+  border-radius: 14px;
+  padding: 12px 10px;
+  text-align: center;
+}
+
+.reg-kpi-value {
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: var(--gold-bright);
+  line-height: 1.1;
+}
+
+.reg-kpi-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #fff6e5;
+  margin-top: 4px;
+}
+
+.reg-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 14px;
+  border: 1.5px solid rgba(255, 213, 79, 0.55);
+  background: rgba(255, 253, 249, 0.96);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+}
+
+.reg-excel-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+  color: var(--text-main);
+  min-width: 820px;
+}
+
+.reg-excel-table thead th {
+  background: #b00d25;
+  color: #ffffff;
+  font-weight: 800;
+  text-align: left;
+  padding: 10px 12px;
+  white-space: nowrap;
+  border-bottom: 2px solid var(--gold);
+}
+
+.reg-excel-table tbody td {
+  padding: 9px 12px;
+  border-bottom: 1px solid #eadad6;
+  vertical-align: middle;
+}
+
+.reg-excel-table tbody tr:nth-child(even) {
+  background: #fdf6f6;
+}
+
+.reg-excel-table tbody tr:hover {
+  background: #fdecef;
+}
+
+@media (max-width: 640px) {
+  .reg-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

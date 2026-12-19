@@ -21,6 +21,7 @@ function catLabel() {
 
 window.AdminApp = {
   groups: [],
+  registrations: [],
   selectedGroupId: null,
   selectedDetail: null,
   createCategory: "general",
@@ -48,6 +49,7 @@ window.AdminApp = {
     if (countAllEl) countAllEl.textContent = this.groups.length;
 
     this.renderGroupsShelf();
+    await this.loadRegistrationsDashboard();
 
     if (this.selectedGroupId && this.groups.some((g) => g.id === this.selectedGroupId)) {
       await this.selectGroup(this.selectedGroupId);
@@ -58,6 +60,81 @@ window.AdminApp = {
       this.selectedDetail = null;
       document.getElementById("admin-group-detail").style.display = "none";
     }
+  },
+
+  async loadRegistrationsDashboard() {
+    const res = await fetch("/api/admin/registrations");
+    if (!res.ok) return;
+    const data = await res.json();
+    this.registrations = data.registrations || [];
+
+    const setTxt = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    };
+    setTxt("kpi-total-registered", data.total_registered ?? 0);
+    setTxt("kpi-total-groups", data.total_groups ?? 0);
+    setTxt("kpi-total-spun", data.total_spun ?? 0);
+    setTxt("kpi-total-gifts", data.total_gifts ?? 0);
+
+    this.renderRegistrationsTable();
+  },
+
+  renderRegistrationsTable() {
+    const tbody = document.getElementById("admin-registrations-tbody");
+    if (!tbody) return;
+    const q = (document.getElementById("reg-search-input")?.value || "").trim().toLowerCase();
+    const rows = this.registrations.filter((r) => {
+      if (!q) return true;
+      return (
+        String(r.name || "").toLowerCase().includes(q) ||
+        String(r.whatsapp || "").toLowerCase().includes(q) ||
+        String(r.email || "").toLowerCase().includes(q) ||
+        String(r.age || "").toLowerCase().includes(q) ||
+        String(r.group_title || "").toLowerCase().includes(q)
+      );
+    });
+
+    if (!rows.length) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="11" style="text-align: center; padding: 18px; color: var(--text-secondary); font-weight: 700;">
+            ${this.registrations.length ? "No matching registrations found." : "No members registered yet."}
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    const origin = window.location.origin;
+    tbody.innerHTML = rows
+      .map((r, idx) => {
+        const fullLink = `${origin}${r.invite_path}`;
+        return `
+          <tr>
+            <td><strong>${idx + 1}</strong></td>
+            <td><strong>${escAdm(r.name)}</strong></td>
+            <td>${r.age != null ? escAdm(r.age) : "—"}</td>
+            <td>${escAdm(r.whatsapp || "—")}</td>
+            <td>${escAdm(r.email || "—")}</td>
+            <td>
+              <span class="status-badge ${r.has_viewed_draw ? "status-unlocked" : "status-pending"}">
+                ${r.has_viewed_draw ? "🎡 Spun" : "⏳ Pending"}
+              </span>
+            </td>
+            <td>${escAdm(r.picked_recipient_name || "—")}</td>
+            <td>${escAdm(r.picked_by_name || "—")}</td>
+            <td style="text-align: center;"><strong>${r.wishlist_count}</strong></td>
+            <td style="white-space: nowrap;">${escAdm(r.created_at || "—")}</td>
+            <td>
+              <a href="${escAdm(fullLink)}" target="_blank" rel="noopener" style="color: #a50b24; font-weight: 800; text-decoration: underline;">
+                Open Portal &nearr;
+              </a>
+            </td>
+          </tr>
+        `;
+      })
+      .join("");
   },
 
   renderGroupsShelf() {

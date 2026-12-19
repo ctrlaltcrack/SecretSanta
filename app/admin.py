@@ -19,6 +19,7 @@ from app.auth import (
 )
 from app.database import get_db
 from app.derangement import DrawImpossibleError, solve_secret_santa_draw
+from app.excel_export import build_registrations_xlsx
 from app.models import AdminUser, Exclusion, Group, Participant
 from app.schemas import (
     AddParticipantRequest,
@@ -423,3 +424,119 @@ def api_admin_draw_group(
         raise HTTPException(status_code=404, detail="Secret Santa group not found.")
     perform_group_draw(db, group)
     return build_admin_group_detail(group)
+
+
+def _collect_all_registrations(db: Session, group_id: Optional[int] = None):
+    q = db.query(Group).order_by(Group.created_at.desc())
+    if group_id is not None:
+        q = q.filter(Group.id == group_id)
+    groups = q.all()
+
+    records = []
+    total_spun = 0
+    total_gifts = 0
+
+    for g in groups:
+        by_id = {p.id: p for p in g.participants}
+        santa_for = {
+            p.assigned_recipient_id: p
+            for p in g.participants
+            if p.assigned_recipient_id is not None
+        }
+        for p in sorted(g.participants, key=lambda x: x.created_at, reverse=True):
+            picked = by_id.get(p.assigned_recipient_id) if p.assigned_recipient_id else None
+            santa = santa_for.get(p.id)
+            if p.has_viewed_draw:
+                total_spun += 1
+            gifts = list(p.wishlist_items or [])
+            total_gifts += len(gifts)
+            records.append(
+                {
+                    "id": p.id,
+                    "group_id": g.id,
+                    "group_title": g.title,
+                    "name": p.name,
+                    "age": p.age,
+                    "whatsapp": p.whatsapp or "",
+                    "email": p.email or "",
+                    "has_viewed_draw": bool(p.has_viewed_draw),
+                    "picked_recipient_name": picked.name if picked else "",
+                    "picked_by_name": santa.name if santa else "",
+                    "wishlist_count": len(gifts),
+                    "wishlist_titles": ", ".join(it.title for it in gifts),
+                    "invite_path": f"/member/{p.access_token}",
+                    "created_at": p.created_at.strftime("%Y-%m-%d %H:%M") if p.created_at else "",
+                }
+            )
+
+    return {
+        "total_registered": len(records),
+        "total_groups": len(groups),
+        "total_spun": total_spun,
+        "total_gifts": total_gifts,
+        "registrations": records,
+    }
+
+
+@router.get("/api/admin/registrations")
+def api_admin_registrations_dashboard(
+    group_id: Optional[int] = None,
+    admin: AdminUser = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    return _collect_all_registrations(db, group_id=group_id)
+
+
+@router.get("/api/admin/registrations/export.xlsx")
+def api_admin_export_registrations_xlsx(
+    request: Request,
+    group_id: Optional[int] = None,
+    admin: AdminUser = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    data = _collect_all_registrations(db, group_id=group_id)
+    origin = str(request.base_url).rstrip("/")
+
+    headers = [
+        "S.No",
+        "Full Name",
+        "Age",
+        "WhatsApp Number",
+        "Mail ID",
+        "Group",
+        "Wheel Status",
+        "Picked Recipient",
+        "Secret Santa (Picked By)",
+        "Opted Gifts Count",
+        "Opted Gifts",
+        "Registered On",
+        "Personal Portal Link",
+    ]
+    rows = []
+    for idx, r in enumerate(data["registrations"], start=1):
+        rows.append(
+            [
+                idx,
+                r["name"],
+                r["age"] if r["age"] is not None else "",
+                r["whatsapp"],
+                r["email"] or "—",
+                r["group_title"],
+                "Spun & Revealed" if r["has_viewed_draw"] else "Pending Spin",
+                r["picked_recipient_name"] or "Not drawn yet",
+                r["picked_by_name"] or "Not drawn yet",
+                r["wishlist_count"],
+                r["wishlist_titles"] or "None",
+                r["created_at"],
+                f"{origin}{r['invite_path']}",
+            ]
+        )
+
+    xlsx_bytes = build_registrations_xlsx(headers, rows, sheet_name="Registrations")
+    return Response(
+        content=xlsx_bytes,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={
+            "Content-Disposition": 'attachment; filename="salem_secret_santa_registrations.xlsx"'
+        },
+    )

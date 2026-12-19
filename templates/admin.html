@@ -40,6 +40,83 @@
     <div id="admin-groups-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px;"></div>
   </div>
 
+  <!-- All Registrations Dashboard (Excel Sheet View & Export) -->
+  <div class="card glass-wizard-card" style="margin-bottom: 22px;">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px;">
+      <div>
+        <div class="card-title">📊 Registrations Dashboard (Excel View)</div>
+        <div class="card-subtitle" style="margin-bottom: 0;">
+          Live view of every registered person (both self-registered &amp; admin-added). Download all records as an Excel spreadsheet anytime.
+        </div>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <a href="/api/admin/registrations/export.xlsx" class="btn btn-gold btn-sm">
+          📥 Download Excel (.xlsx)
+        </a>
+        <button type="button" class="btn btn-outline btn-sm" onclick="AdminApp.loadRegistrationsDashboard()">
+          🔄 Refresh
+        </button>
+      </div>
+    </div>
+
+    <!-- Summary KPI Tiles -->
+    <div class="reg-kpi-grid">
+      <div class="reg-kpi-box">
+        <div class="reg-kpi-value" id="kpi-total-registered">0</div>
+        <div class="reg-kpi-label">👥 Total Registered</div>
+      </div>
+      <div class="reg-kpi-box">
+        <div class="reg-kpi-value" id="kpi-total-groups">0</div>
+        <div class="reg-kpi-label">🎄 Active Groups</div>
+      </div>
+      <div class="reg-kpi-box">
+        <div class="reg-kpi-value" id="kpi-total-spun">0</div>
+        <div class="reg-kpi-label">🎡 Spun Wheel</div>
+      </div>
+      <div class="reg-kpi-box">
+        <div class="reg-kpi-value" id="kpi-total-gifts">0</div>
+        <div class="reg-kpi-label">🎁 Opted Gifts</div>
+      </div>
+    </div>
+
+    <!-- Live Search Filter -->
+    <div style="margin: 12px 0;">
+      <input
+        type="text"
+        id="reg-search-input"
+        class="input-field"
+        placeholder="🔍 Filter registrations by name, WhatsApp number, Mail ID, or age..."
+        oninput="AdminApp.renderRegistrationsTable()"
+      />
+    </div>
+
+    <!-- Scrollable Excel-Style Table -->
+    <div class="reg-table-wrap">
+      <table class="reg-excel-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Full Name</th>
+            <th>Age</th>
+            <th>WhatsApp No.</th>
+            <th>Mail ID</th>
+            <th>Wheel Status</th>
+            <th>Picked (&rarr;)</th>
+            <th>Secret Santa</th>
+            <th>Gifts</th>
+            <th>Registered On</th>
+            <th>Personal Link</th>
+          </tr>
+        </thead>
+        <tbody id="admin-registrations-tbody">
+          <tr>
+            <td colspan="11" style="text-align: center; padding: 18px; color: var(--text-secondary);">Loading registrations...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
   <!-- Selected Group Master Oversight Section -->
   <div id="admin-group-detail" style="display: none;">
     <div class="card glass-wizard-card" style="margin-bottom: 22px;">
