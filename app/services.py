@@ -36,9 +36,9 @@ def serialize_wishlist_item(item: WishlistItem, include_santa_reserved: bool = F
     return data
 
 
-def validate_contact_fields(label: str, email: str, whatsapp: str) -> Tuple[str, str]:
+def validate_contact_fields(label: str, email: Optional[str], whatsapp: str) -> Tuple[Optional[str], str]:
     clean_email = (email or "").strip()
-    if "@" not in clean_email or "." not in clean_email.split("@")[-1]:
+    if clean_email and ("@" not in clean_email or "." not in clean_email.split("@")[-1]):
         raise HTTPException(status_code=400, detail=f"Please enter a valid Mail ID for {label}.")
     digits = "".join(ch for ch in (whatsapp or "") if ch.isdigit())
     if len(digits) < 10 or len(digits) > 15:
@@ -46,7 +46,7 @@ def validate_contact_fields(label: str, email: str, whatsapp: str) -> Tuple[str,
             status_code=400,
             detail=f"Please enter a valid 10-digit WhatsApp number for {label}.",
         )
-    return clean_email, (whatsapp or "").strip()
+    return (clean_email or None), (whatsapp or "").strip()
 
 
 def perform_group_draw(db: Session, group: Group) -> None:

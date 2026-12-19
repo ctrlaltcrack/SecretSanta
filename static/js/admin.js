@@ -220,7 +220,7 @@ window.AdminApp = {
                 <a href="${escAdm(p.invite_path)}" target="_blank" class="btn btn-primary btn-sm">Open Portal &nearr;</a>
                 <button type="button" class="btn btn-outline btn-sm" onclick="AdminApp.copyMemberLink('${escAdm(fullLink)}', '${safeName}')">📋 Copy Link</button>
                 <a href="${waHref}" target="_blank" rel="noopener" class="btn btn-emerald btn-sm">💬 WhatsApp</a>
-                <a href="mailto:${escAdm(p.email || "")}?subject=${mailSub}&body=${encodeURIComponent(shareMsg)}" class="btn btn-secondary btn-sm">✉️ Email</a>
+                ${p.email ? `<a href="mailto:${escAdm(p.email)}?subject=${mailSub}&body=${encodeURIComponent(shareMsg)}" class="btn btn-secondary btn-sm">✉️ Email</a>` : ""}
                 <button type="button" class="btn btn-danger btn-sm" onclick="AdminApp.removeParticipant(${p.id}, '${safeName}')">✕</button>
               </div>
             </div>
@@ -306,7 +306,7 @@ window.AdminApp = {
             <input type="number" class="input-field js-cm-age" placeholder="Age *" min="5" max="120" value="${escAdm(m.age)}" />
           </div>
           <div class="participant-reg-grid-bottom">
-            <input type="email" class="input-field js-cm-email" placeholder="Mail ID *" value="${escAdm(m.email)}" />
+            <input type="email" class="input-field js-cm-email" placeholder="Mail ID (Optional)" value="${escAdm(m.email)}" />
             <input type="tel" class="input-field js-cm-wa" placeholder="WhatsApp No. *" value="${escAdm(m.whatsapp)}" />
           </div>
         </div>
@@ -342,7 +342,7 @@ window.AdminApp = {
       if (!m.name.trim()) return showToast(`Enter Full Name for Member ${i + 1}.`, "error");
       const age = parseInt(m.age, 10);
       if (!age || age < 5 || age > 120) return showToast(`Enter valid Age for ${lbl}.`, "error");
-      if (!m.email.includes("@")) return showToast(`Enter valid Mail ID for ${lbl}.`, "error");
+      if (m.email.trim() && !m.email.includes("@")) return showToast(`Enter valid Mail ID for ${lbl}.`, "error");
       if (m.whatsapp.replace(/\D/g, "").length < 10) return showToast(`Enter valid 10-digit WhatsApp for ${lbl}.`, "error");
     }
 
@@ -412,13 +412,13 @@ window.AdminApp = {
 
     if (!name) return showToast("Enter Full Name.", "error");
     if (!age || age < 5 || age > 120) return showToast("Enter valid Age.", "error");
-    if (!email.includes("@")) return showToast("Enter valid Mail ID.", "error");
+    if (email && !email.includes("@")) return showToast("Enter valid Mail ID.", "error");
     if (whatsapp.replace(/\D/g, "").length < 10) return showToast("Enter valid 10-digit WhatsApp number.", "error");
 
     const res = await fetch(`/api/admin/groups/${this.selectedGroupId}/participants`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, age, email, whatsapp }),
+      body: JSON.stringify({ name, age, email: email || null, whatsapp }),
     });
     const data = await res.json();
     if (!res.ok) {

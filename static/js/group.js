@@ -210,7 +210,7 @@ window.OrganiserApp = {
       showToast("Enter a valid age (5–120).", "error");
       return;
     }
-    if (!email || !email.includes("@")) {
+    if (email && !email.includes("@")) {
       showToast("Enter a valid Mail ID.", "error");
       return;
     }

@@ -15,7 +15,7 @@ class AdminChangePasswordRequest(BaseModel):
 class ParticipantInput(BaseModel):
     name: str = Field(..., min_length=1, max_length=80)
     age: int = Field(..., ge=1, le=120)
-    email: str = Field(..., min_length=3, max_length=256)
+    email: Optional[str] = Field(default=None, max_length=256)
     whatsapp: str = Field(..., min_length=7, max_length=32)
 
 
@@ -33,7 +33,7 @@ class ValidateExclusionsRequest(BaseModel):
 class CreateGroupRequest(BaseModel):
     organiser_name: str = Field(..., min_length=1, max_length=80)
     organiser_age: int = Field(..., ge=1, le=120)
-    organiser_email: str = Field(..., min_length=3, max_length=256)
+    organiser_email: Optional[str] = Field(default=None, max_length=256)
     organiser_whatsapp: str = Field(..., min_length=7, max_length=32)
     organiser_participates: bool = True
     participants: List[ParticipantInput] = Field(default_factory=list)
@@ -58,8 +58,16 @@ class UpdateGroupDetailsRequest(BaseModel):
 class AddParticipantRequest(BaseModel):
     name: str = Field(..., min_length=1, max_length=80)
     age: int = Field(..., ge=1, le=120)
-    email: str = Field(..., min_length=3, max_length=256)
+    email: Optional[str] = Field(default=None, max_length=256)
     whatsapp: str = Field(..., min_length=7, max_length=32)
+
+
+class PublicRegisterRequest(BaseModel):
+    name: str = Field(..., min_length=1, max_length=80)
+    age: int = Field(..., ge=5, le=120)
+    whatsapp: str = Field(..., min_length=7, max_length=32)
+    email: Optional[str] = Field(default=None, max_length=256)
+    group_id: Optional[int] = None
 
 
 class ExclusionIdPair(BaseModel):

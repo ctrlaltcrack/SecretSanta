@@ -47,15 +47,26 @@
   </div>
   {% endif %}
 
-  <!-- Youth Member Portal Login (Lookup by Registered Mail ID, WhatsApp, or Invite Link) -->
+  <!-- Self-Registration Card (Public Member Registration) -->
+  <div class="card glass-wizard-card" style="margin-bottom: 18px; text-align: center;">
+    <div class="card-title">🎄 New Here? Register Yourself!</div>
+    <div class="card-subtitle" style="margin-bottom: 14px;">
+      Want to join the <strong>Salem Fellowship Youth Secret Santa</strong>? Tap the button below to enter your details and get your personal Secret Santa portal link!
+    </div>
+    <button type="button" class="btn btn-gold btn-block" onclick="openSelfRegisterModal()">
+      ✨ Register Yourself for Secret Santa &rarr;
+    </button>
+  </div>
+
+  <!-- Youth Member Portal Login (Lookup by Registered WhatsApp, Mail ID, or Invite Link) -->
   <div class="card glass-wizard-card" style="margin-bottom: 18px;">
     <div class="card-title">🎡 Youth Member Portal</div>
     <div class="card-subtitle">
-      Already registered by the Salem Fellowship Youth Admin? Enter your registered <strong>Mail ID</strong>, <strong>WhatsApp Number</strong>, or <strong>Invite Link</strong> to spin the wheel and manage your private wish list!
+      Already registered? Enter your registered <strong>WhatsApp Number</strong>, <strong>Mail ID</strong>, or <strong>Invite Link</strong> to spin the wheel and manage your private wish list!
     </div>
 
     <div class="form-group">
-      <label class="form-label">Registered Mail ID, WhatsApp Number, or Invite Link</label>
+      <label class="form-label">Registered WhatsApp Number, Mail ID, or Invite Link</label>
       <input
         type="text"
         id="member-lookup-input"
@@ -88,12 +99,144 @@
     </div>
   </div>
 </div>
+
+<!-- Public Self-Registration Modal -->
+<div id="self-register-modal" class="modal-backdrop">
+  <div class="modal-panel admin-glass-modal glass-wizard-card">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px;">
+      <div>
+        <div class="card-title" style="margin-bottom: 2px;">🎄 Register Yourself</div>
+        <div class="card-subtitle" style="margin-bottom: 0;">Enter your details to join Salem Fellowship Youth Secret Santa.</div>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="closeSelfRegisterModal()">✕ Close</button>
+    </div>
+
+    <form id="self-register-form" onsubmit="submitSelfRegistration(event)">
+      {% if groups and groups|length > 1 %}
+      <div class="form-group">
+        <label class="form-label">Select Group *</label>
+        <select id="self-reg-group" class="select-field">
+          {% for g in groups %}
+          <option value="{{ g.id }}">{{ g.title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      {% endif %}
+
+      <div class="form-two-col">
+        <div class="form-group">
+          <label class="form-label">Full Name *</label>
+          <input type="text" id="self-reg-name" class="input-field" placeholder="Enter your full name" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Age *</label>
+          <input type="number" id="self-reg-age" class="input-field" placeholder="e.g. 21" min="5" max="120" inputmode="numeric" required />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">WhatsApp Number *</label>
+        <input type="tel" id="self-reg-whatsapp" class="input-field" placeholder="10-digit WhatsApp number" inputmode="tel" required />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Mail ID (Optional)</label>
+        <input type="email" id="self-reg-email" class="input-field" placeholder="name@gmail.com (optional)" />
+      </div>
+
+      <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap;">
+        <button type="button" class="btn btn-secondary" onclick="closeSelfRegisterModal()">Cancel</button>
+        <button type="submit" id="self-reg-submit-btn" class="btn btn-gold">
+          🎁 Complete Registration
+        </button>
+      </div>
+    </form>
+
+    <div id="self-reg-success" style="display: none; text-align: center; padding: 12px 4px;">
+      <div style="font-size: 2.4rem; margin-bottom: 6px;">🎉</div>
+      <div class="card-title" style="margin-bottom: 6px;">You're Registered, <span id="self-reg-success-name"></span>!</div>
+      <div class="card-subtitle" style="margin-bottom: 14px;">
+        Welcome to <strong id="self-reg-success-group"></strong>! Open your personal portal now to start building your private wish list.
+      </div>
+      <a id="self-reg-portal-link" href="#" class="btn btn-emerald btn-block" style="margin-bottom: 10px;">
+        🎁 Open My Secret Santa Portal &rarr;
+      </a>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="closeSelfRegisterModal()">Close</button>
+    </div>
+  </div>
+</div>
 {% endblock %}
 
 {% block scripts %}
 <script>
   function escIdx(s) {
     return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function openSelfRegisterModal() {
+    document.getElementById("self-register-form").style.display = "block";
+    document.getElementById("self-reg-success").style.display = "none";
+    document.getElementById("self-reg-name").value = "";
+    document.getElementById("self-reg-age").value = "";
+    document.getElementById("self-reg-whatsapp").value = "";
+    document.getElementById("self-reg-email").value = "";
+    document.getElementById("self-register-modal").classList.add("open");
+    setTimeout(() => document.getElementById("self-reg-name").focus(), 60);
+  }
+
+  function closeSelfRegisterModal() {
+    document.getElementById("self-register-modal").classList.remove("open");
+  }
+
+  async function submitSelfRegistration(e) {
+    e.preventDefault();
+    const name = document.getElementById("self-reg-name").value.trim();
+    const age = parseInt(document.getElementById("self-reg-age").value, 10);
+    const whatsapp = document.getElementById("self-reg-whatsapp").value.trim();
+    const email = document.getElementById("self-reg-email").value.trim();
+    const groupSelect = document.getElementById("self-reg-group");
+    const groupId = groupSelect ? parseInt(groupSelect.value, 10) : null;
+
+    if (!name) return showToast("Please enter your Full Name.", "error");
+    if (!age || age < 5 || age > 120) return showToast("Please enter a valid Age (5–120).", "error");
+    if (whatsapp.replace(/\D/g, "").length < 10) return showToast("Please enter a valid 10-digit WhatsApp number.", "error");
+    if (email && !email.includes("@")) return showToast("Please enter a valid Mail ID or leave it blank.", "error");
+
+    const btn = document.getElementById("self-reg-submit-btn");
+    btn.disabled = true;
+    btn.textContent = "Registering...";
+
+    try {
+      const res = await fetch("/api/public/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name,
+          age,
+          whatsapp,
+          email: email || null,
+          group_id: groupId,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        const msg = Array.isArray(data.detail) ? data.detail[0]?.msg : data.detail;
+        showToast(msg || "Could not complete registration.", "error");
+        return;
+      }
+      document.getElementById("self-register-form").style.display = "none";
+      document.getElementById("self-reg-success").style.display = "block";
+      document.getElementById("self-reg-success-name").textContent = data.member_name;
+      document.getElementById("self-reg-success-group").textContent = data.group_title;
+      document.getElementById("self-reg-portal-link").href = data.portal_url;
+      if (window.launchChristmasConfetti) window.launchChristmasConfetti();
+      showToast(`🎉 Registered ${data.member_name} successfully!`, "success");
+    } catch (_) {
+      showToast("Network error. Please try again.", "error");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "🎁 Complete Registration";
+    }
   }
 
   async function lookupMemberPortal() {

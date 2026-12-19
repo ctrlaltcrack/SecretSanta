@@ -428,6 +428,36 @@ def test_anonymous_qa_and_html_routes():
     assert custom_photo_res.status_code == 200, custom_photo_res.text
     assert custom_photo_res.json()["item"]["image_url"].startswith("data:image/jpeg;base64,")
 
+    # Verify home page has public self-registration button and form
+    home_html = admin.get("/").text
+    assert "openSelfRegisterModal" in home_html
+    assert "self-register-modal" in home_html
+
+    # Verify public self-registration works WITHOUT email (Mail ID is optional)
+    anon_reg = make_client()
+    self_reg_res = anon_reg.post(
+        "/api/public/register",
+        json={"name": "Grace", "age": 20, "whatsapp": "9876599901"},
+    )
+    assert self_reg_res.status_code == 200, self_reg_res.text
+    self_reg_data = self_reg_res.json()
+    assert self_reg_data["member_name"] == "Grace"
+    assert self_reg_data["portal_url"].startswith("/member/")
+
+    # Duplicate WhatsApp self-registration is rejected cleanly
+    dup_reg = anon_reg.post(
+        "/api/public/register",
+        json={"name": "Grace 2", "age": 20, "whatsapp": "9876599901"},
+    )
+    assert dup_reg.status_code == 400
+
+    # Verify admin can also add a participant without Mail ID
+    no_email_add = admin.post(
+        f"/api/admin/groups/{gid}/participants",
+        json={"name": "Hannah", "age": 21, "whatsapp": "9876599902"},
+    )
+    assert no_email_add.status_code == 200, no_email_add.text
+
     css_resp = admin.get("/static/css/styles.css")
     assert css_resp.status_code == 200
     css_low = css_resp.text.lower()
