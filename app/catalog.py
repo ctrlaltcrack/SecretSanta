@@ -8,6 +8,7 @@ from typing import Any, Dict, List, Optional
 DATA_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "amazon_gifts.json")
 
 OFFICIAL_CATEGORIES = [
+    "Christmas & Santa",
     "Home & Kitchen",
     "Electronics",
     "Beauty",

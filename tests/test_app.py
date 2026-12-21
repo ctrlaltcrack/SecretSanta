@@ -32,19 +32,27 @@ def login_admin(c: TestClient, username: str = DEFAULT_ADMIN_USERNAME, password:
     return res
 
 
-def test_amazon_catalog_has_all_360_products_and_filters():
+def test_amazon_catalog_has_all_920_products_and_filters():
     c = make_client()
-    res = c.get("/api/gifts?limit=360")
+    res = c.get("/api/gifts?limit=920")
     assert res.status_code == 200
     data = res.json()
-    assert data["total"] == 360
-    assert len(data["items"]) == 360
+    assert data["total"] == 920
+    assert len(data["items"]) == 920
 
     for item in data["items"]:
         assert "amazon.in" in item["amazon_url"]
         assert item["image_url"].startswith("https://m.media-amazon.com/images/I/")
         assert item["price_inr"] > 0
         assert item["title"]
+
+    xmas = c.get("/api/gifts?category=Christmas+%26+Santa&limit=200").json()
+    assert xmas["total"] >= 80
+
+    under_500 = c.get("/api/gifts?max_price=500&limit=920").json()
+    assert under_500["total"] >= 750
+    for item in under_500["items"]:
+        assert item["price_inr"] <= 500
 
     filtered = c.get("/api/gifts?q=power+bank&max_price=1000").json()
     assert filtered["total"] >= 1

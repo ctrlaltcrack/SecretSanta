@@ -33,7 +33,7 @@ os.makedirs(STATIC_DIR, exist_ok=True)
 
 app = FastAPI(
     title="Salem Fellowship Youth Secret Santa",
-    description="Salem Fellowship Youth Secret Santa Generator with strict Santa-only Wish List Privacy & 360+ Amazon.in Gifts.",
+    description="Salem Fellowship Youth Secret Santa Generator with strict Santa-only Wish List Privacy & 920+ Amazon.in Gifts.",
     version="2.0.0",
 )
 
@@ -567,7 +567,7 @@ def api_search_gifts(
     max_price: Optional[float] = Query(default=None),
     sort: str = Query(default="popular"),
     offset: int = Query(default=0, ge=0),
-    limit: int = Query(default=48, ge=1, le=360),
+    limit: int = Query(default=48, ge=1, le=1000),
 ):
     return search_catalog(
         q=q,
