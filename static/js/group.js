@@ -430,7 +430,7 @@ window.MemberApp = {
     document.getElementById("mem-meta-chips").innerHTML = `
       <span class="meta-chip">📅 ${escHtml(group.celebration_date)}</span>
       <span class="meta-chip">💰 Budget: Up to ${escHtml(group.budget_formatted)}</span>
-      <span class="meta-chip">👑 Organised by ${escHtml(group.organiser_name)}</span>
+      // <span class="meta-chip">👑 Organised by ${escHtml(group.organiser_name)}</span>
     `;
 
     document.getElementById("mem-org-link-wrap").innerHTML = group.organiser_dashboard_url

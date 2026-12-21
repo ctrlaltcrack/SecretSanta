@@ -58,31 +58,6 @@
     </button>
   </div>
 
-  <!-- Youth Member Portal Login (Lookup by Registered WhatsApp, Mail ID, or Invite Link) -->
-  <div class="card glass-wizard-card" style="margin-bottom: 18px;">
-    <div class="card-title">🎡 Youth Member Portal</div>
-    <div class="card-subtitle">
-      Already registered? Enter your registered <strong>WhatsApp Number</strong>, <strong>Mail ID</strong>, or <strong>Invite Link</strong> to spin the wheel and manage your private wish list!
-    </div>
-
-    <div class="form-group">
-      <label class="form-label">Registered WhatsApp Number, Mail ID, or Invite Link</label>
-      <input
-        type="text"
-        id="member-lookup-input"
-        class="input-field"
-        placeholder="e.g. 9876543210 or name@gmail.com"
-        onkeydown="if(event.key==='Enter') lookupMemberPortal()"
-      />
-    </div>
-
-    <button type="button" id="member-lookup-btn" class="btn btn-primary btn-block" onclick="lookupMemberPortal()">
-      🎁 Open My Secret Santa Portal &rarr;
-    </button>
-
-    <div id="member-lookup-results" style="margin-top: 14px;"></div>
-  </div>
-
   <!-- Admin Access Card -->
   <div class="card glass-wizard-card" style="text-align: center;">
     <div class="card-title">👑 Salem Fellowship Youth Admin</div>
@@ -169,10 +144,6 @@
 
 {% block scripts %}
 <script>
-  function escIdx(s) {
-    return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  }
-
   function openSelfRegisterModal() {
     document.getElementById("self-register-form").style.display = "block";
     document.getElementById("self-reg-success").style.display = "none";
@@ -236,59 +207,6 @@
     } finally {
       btn.disabled = false;
       btn.textContent = "🎁 Complete Registration";
-    }
-  }
-
-  async function lookupMemberPortal() {
-    const inp = document.getElementById("member-lookup-input");
-    const btn = document.getElementById("member-lookup-btn");
-    const resBox = document.getElementById("member-lookup-results");
-    const val = inp.value.trim();
-    if (!val) {
-      showToast("Enter your registered Mail ID, WhatsApp number, or invite link.", "error");
-      inp.focus();
-      return;
-    }
-
-    btn.disabled = true;
-    btn.textContent = "Finding your Secret Santa portal...";
-    resBox.innerHTML = "";
-
-    try {
-      const res = await fetch("/api/public/member-lookup", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ identifier: val }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        showToast(data.detail || "Registration not found.", "error");
-        btn.disabled = false;
-        btn.textContent = "🎁 Open My Secret Santa Portal →";
-        return;
-      }
-
-      if (data.matches.length === 1) {
-        window.location.href = data.matches[0].portal_url;
-        return;
-      }
-
-      resBox.innerHTML = data.matches
-        .map((m) => {
-          const badge = "🎄 Secret Santa Group";
-          return `
-            <a href="${escIdx(m.portal_url)}" class="choice-pill" style="margin-bottom: 8px; text-decoration: none;">
-              <span><strong>${escIdx(m.member_name)}</strong> &mdash; ${escIdx(m.group_title)} (${badge})</span>
-              <span>Open &rarr;</span>
-            </a>
-          `;
-        })
-        .join("");
-    } catch (_) {
-      showToast("Network error. Please try again.", "error");
-    } finally {
-      btn.disabled = false;
-      btn.textContent = "🎁 Open My Secret Santa Portal →";
     }
   }
 </script>
