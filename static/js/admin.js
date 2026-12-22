@@ -210,6 +210,7 @@ window.AdminApp = {
     document.getElementById("detail-group-title").textContent = group.title;
 
     document.getElementById("detail-group-meta").innerHTML = `
+      <span class="meta-chip">👑 Organised by Salem Youth The TIE</span>
       <span class="meta-chip">📅 ${escAdm(group.celebration_date)}</span>
       <span class="meta-chip">💰 Budget: Up to ${escAdm(group.budget_formatted)}</span>
       <span class="meta-chip">👥 ${group.member_count} Players</span>
