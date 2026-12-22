@@ -2225,6 +2225,74 @@ img, canvas, svg {
 }
 
 /* ==========================================================================
+   ANONYMOUS CHAT EDIT & DELETE CONTROLS
+   ========================================================================== */
+.chat-bubble-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chat-bubble-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.chat-action-btn {
+  background: rgba(255, 255, 255, 0.18);
+  color: inherit;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  cursor: pointer;
+  line-height: 1.4;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.chat-action-btn:hover {
+  background: rgba(255, 255, 255, 0.32);
+}
+
+.chat-action-delete:hover {
+  background: rgba(220, 38, 38, 0.85);
+  border-color: rgba(255, 255, 255, 0.6);
+  color: #ffffff;
+}
+
+.chat-action-save {
+  background: var(--emerald);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.chat-inline-edit {
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.chat-edit-input {
+  padding: 6px 10px !important;
+  font-size: 0.86rem !important;
+  min-height: 36px !important;
+  background: rgba(255, 255, 255, 0.94) !important;
+  color: #1f2937 !important;
+  border-radius: 10px !important;
+}
+
+.chat-edit-btns {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+/* ==========================================================================
    5 CHRISTMAS COLOR THEMES + LIVE THEME SWITCHER
    ========================================================================== */
 :root {

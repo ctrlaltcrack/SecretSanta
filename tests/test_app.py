@@ -378,10 +378,57 @@ def test_anonymous_qa_and_html_routes():
     )
     assert q_res.status_code == 200
 
+    # Bob sees message from "Your Secret Santa 🎅" without Alice's name
     bob_msgs = admin.get(f"/api/member/{bob_tok}/messages").json()
     assert len(bob_msgs["from_my_santa"]) == 1
     assert bob_msgs["from_my_santa"][0]["sender_label"] == "Your Secret Santa 🎅"
     assert "Alice" not in str(bob_msgs["from_my_santa"])
+    alice_msg_id = bob_msgs["from_my_santa"][0]["id"]
+
+    # Bob and Charlie CANNOT edit or delete Alice's message (403 Forbidden)
+    assert admin.patch(
+        f"/api/member/{bob_tok}/messages/{alice_msg_id}",
+        json={"content": "Hacked!"},
+    ).status_code == 403
+    assert admin.delete(f"/api/member/{bob_tok}/messages/{alice_msg_id}").status_code == 403
+    assert admin.delete(f"/api/member/{charlie_tok}/messages/{alice_msg_id}").status_code == 403
+
+    # Alice CAN edit her own message, and Bob sees the updated text
+    edit_res = admin.patch(
+        f"/api/member/{alice_tok}/messages/{alice_msg_id}",
+        json={"content": "Do you prefer black, blue, or green headphones?"},
+    )
+    assert edit_res.status_code == 200
+    bob_msgs_edited = admin.get(f"/api/member/{bob_tok}/messages").json()
+    assert bob_msgs_edited["from_my_santa"][0]["content"] == "Do you prefer black, blue, or green headphones?"
+
+    # Bob replies to his Secret Santa, edits his reply, and Alice CANNOT edit/delete Bob's reply
+    reply_res = admin.post(
+        f"/api/member/{bob_tok}/messages/to-santa",
+        json={"content": "Blue please!"},
+    )
+    assert reply_res.status_code == 200
+    bob_msgs_after_reply = admin.get(f"/api/member/{bob_tok}/messages").json()
+    bob_reply_id = next(m["id"] for m in bob_msgs_after_reply["from_my_santa"] if m["is_mine"])
+
+    assert admin.patch(
+        f"/api/member/{alice_tok}/messages/{bob_reply_id}",
+        json={"content": "Tampered"},
+    ).status_code == 403
+    assert admin.delete(f"/api/member/{alice_tok}/messages/{bob_reply_id}").status_code == 403
+
+    bob_edit = admin.patch(
+        f"/api/member/{bob_tok}/messages/{bob_reply_id}",
+        json={"content": "Actually matte black please!"},
+    )
+    assert bob_edit.status_code == 200
+    alice_msgs = admin.get(f"/api/member/{alice_tok}/messages").json()
+    assert any(m["content"] == "Actually matte black please!" for m in alice_msgs["to_my_recipient"])
+
+    # Both Alice and Bob can delete their own messages
+    assert admin.delete(f"/api/member/{alice_tok}/messages/{alice_msg_id}").status_code == 200
+    assert admin.delete(f"/api/member/{bob_tok}/messages/{bob_reply_id}").status_code == 200
+    assert admin.get(f"/api/member/{bob_tok}/messages").json()["from_my_santa"] == []
 
     charlie_msgs = admin.get(f"/api/member/{charlie_tok}/messages").json()
     assert charlie_msgs["from_my_santa"] == []

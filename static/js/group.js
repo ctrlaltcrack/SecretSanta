@@ -938,6 +938,49 @@ window.MemberApp = {
   },
 
   // Anonymous Chats
+  editingMessageId: null,
+
+  renderChatBubble(m) {
+    const isEditing = m.is_mine && this.editingMessageId === m.id;
+    const actionsHtml = m.is_mine && !isEditing
+      ? `
+        <div class="chat-bubble-actions">
+          <button type="button" class="chat-action-btn" onclick="MemberApp.startEditMessage(${m.id})" title="Edit message">✏️ Edit</button>
+          <button type="button" class="chat-action-btn chat-action-delete" onclick="MemberApp.deleteMessage(${m.id})" title="Delete message">🗑️ Delete</button>
+        </div>
+      `
+      : "";
+
+    const bodyHtml = isEditing
+      ? `
+        <div class="chat-inline-edit">
+          <input
+            type="text"
+            id="chat-edit-input-${m.id}"
+            class="input-field chat-edit-input"
+            value="${escHtml(m.content)}"
+            maxlength="1000"
+            onkeydown="if(event.key==='Enter'){event.preventDefault();MemberApp.saveEditMessage(${m.id});}else if(event.key==='Escape'){MemberApp.cancelEditMessage();}"
+          />
+          <div class="chat-edit-btns">
+            <button type="button" class="chat-action-btn chat-action-save" onclick="MemberApp.saveEditMessage(${m.id})">✓ Save</button>
+            <button type="button" class="chat-action-btn" onclick="MemberApp.cancelEditMessage()">Cancel</button>
+          </div>
+        </div>
+      `
+      : `<div class="chat-text">${escHtml(m.content)}</div>`;
+
+    return `
+      <div class="chat-bubble ${m.is_mine ? "mine" : "theirs"}">
+        <div class="chat-bubble-header">
+          <div class="chat-sender">${escHtml(m.sender_label)}</div>
+          ${actionsHtml}
+        </div>
+        ${bodyHtml}
+      </div>
+    `;
+  },
+
   renderChats() {
     const toBox = document.getElementById("chat-to-recipient-box");
     if (toBox) {
@@ -945,16 +988,9 @@ window.MemberApp = {
         toBox.innerHTML = `<div style="color: var(--text-muted); font-size: 0.85rem; text-align: center; padding: 14px;">No anonymous questions sent yet. Ask your giftee for a hint!</div>`;
       } else {
         toBox.innerHTML = this.messages.to_my_recipient
-          .map(
-            (m) => `
-            <div class="chat-bubble ${m.is_mine ? "mine" : "theirs"}">
-              <div class="chat-sender">${escHtml(m.sender_label)}</div>
-              <div>${escHtml(m.content)}</div>
-            </div>
-          `
-          )
+          .map((m) => this.renderChatBubble(m))
           .join("");
-        toBox.scrollTop = toBox.scrollHeight;
+        if (!this.editingMessageId) toBox.scrollTop = toBox.scrollHeight;
       }
     }
 
@@ -964,17 +1000,66 @@ window.MemberApp = {
         fromBox.innerHTML = `<div style="color: var(--text-muted); font-size: 0.85rem; text-align: center; padding: 14px;">No messages from your Secret Santa yet. You can also drop them a helpful hint here!</div>`;
       } else {
         fromBox.innerHTML = this.messages.from_my_santa
-          .map(
-            (m) => `
-            <div class="chat-bubble ${m.is_mine ? "mine" : "theirs"}">
-              <div class="chat-sender">${escHtml(m.sender_label)}</div>
-              <div>${escHtml(m.content)}</div>
-            </div>
-          `
-          )
+          .map((m) => this.renderChatBubble(m))
           .join("");
-        fromBox.scrollTop = fromBox.scrollHeight;
+        if (!this.editingMessageId) fromBox.scrollTop = fromBox.scrollHeight;
       }
+    }
+
+    if (this.editingMessageId) {
+      const inp = document.getElementById(`chat-edit-input-${this.editingMessageId}`);
+      if (inp) {
+        inp.focus();
+        inp.setSelectionRange(inp.value.length, inp.value.length);
+      }
+    }
+  },
+
+  startEditMessage(messageId) {
+    this.editingMessageId = messageId;
+    this.renderChats();
+  },
+
+  cancelEditMessage() {
+    this.editingMessageId = null;
+    this.renderChats();
+  },
+
+  async saveEditMessage(messageId) {
+    const inp = document.getElementById(`chat-edit-input-${messageId}`);
+    if (!inp) return;
+    const content = inp.value.trim();
+    if (!content) {
+      showToast("Message cannot be empty.", "error");
+      return;
+    }
+    const res = await fetch(`/api/member/${encodeURIComponent(this.token)}/messages/${messageId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ content }),
+    });
+    if (res.ok) {
+      this.editingMessageId = null;
+      showToast("Message updated!", "success");
+      await this.refreshMessages();
+    } else {
+      const d = await res.json().catch(() => ({}));
+      showToast(d.detail || "Could not edit message.", "error");
+    }
+  },
+
+  async deleteMessage(messageId) {
+    if (!confirm("Delete this message? It will be removed from the chat for both of you.")) return;
+    const res = await fetch(`/api/member/${encodeURIComponent(this.token)}/messages/${messageId}`, {
+      method: "DELETE",
+    });
+    if (res.ok) {
+      if (this.editingMessageId === messageId) this.editingMessageId = null;
+      showToast("Message deleted.", "success");
+      await this.refreshMessages();
+    } else {
+      const d = await res.json().catch(() => ({}));
+      showToast(d.detail || "Could not delete message.", "error");
     }
   },
 

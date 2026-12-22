@@ -553,6 +553,66 @@ def api_reply_to_secret_santa(
     return {"ok": True}
 
 
+def _get_owned_anonymous_message(
+    db: Session,
+    me: Participant,
+    message_id: int,
+    action: str,
+) -> AnonymousMessage:
+    msg = (
+        db.query(AnonymousMessage)
+        .filter(
+            AnonymousMessage.id == message_id,
+            AnonymousMessage.group_id == me.group_id,
+        )
+        .first()
+    )
+    if not msg:
+        raise HTTPException(status_code=404, detail="Message not found.")
+
+    is_sender = (
+        (msg.sender_role == "santa" and msg.santa_id == me.id)
+        or (msg.sender_role == "recipient" and msg.recipient_id == me.id)
+    )
+    if not is_sender:
+        raise HTTPException(
+            status_code=403,
+            detail=f"You can only {action} messages that you sent.",
+        )
+    return msg
+
+
+@app.patch("/api/member/{access_token}/messages/{message_id}")
+def api_edit_anonymous_message(
+    access_token: str,
+    message_id: int,
+    payload: AnonymousMessageRequest,
+    db: Session = Depends(get_db),
+):
+    me = get_participant_by_token(db, access_token)
+    msg = _get_owned_anonymous_message(db, me, message_id, "edit")
+    new_content = payload.content.strip()
+    if not new_content:
+        raise HTTPException(status_code=400, detail="Message cannot be empty.")
+    msg.content = new_content
+    db.commit()
+    db.refresh(msg)
+    return {"ok": True, "id": msg.id, "content": msg.content}
+
+
+@app.delete("/api/member/{access_token}/messages/{message_id}")
+def api_delete_anonymous_message(
+    access_token: str,
+    message_id: int,
+    db: Session = Depends(get_db),
+):
+    me = get_participant_by_token(db, access_token)
+    msg = _get_owned_anonymous_message(db, me, message_id, "delete")
+    db.delete(msg)
+    db.commit()
+    return {"ok": True}
+
+
 # ============================================================================
 # AMAZON INDIA GIFT FINDER API (360 REAL PRODUCTS + CUSTOM AMAZON URL PARSER)
 # ============================================================================
