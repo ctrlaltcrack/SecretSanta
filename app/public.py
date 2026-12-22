@@ -72,7 +72,7 @@ def api_public_self_register(payload: PublicRegisterRequest, db: Session = Depen
             group_category="general",
             celebration_type="Secret Santa",
             title="Salem Fellowship Youth Secret Santa",
-            celebration_date="Friday, 25 December 2026",
+            celebration_date="Thursday, 24 December 2026 (Christmas Eve Evening)",
             budget_inr=1000.0,
             invitation_message=(
                 "✨ Welcome to Salem Fellowship Youth Secret Santa! "

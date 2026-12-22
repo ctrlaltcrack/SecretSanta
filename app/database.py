@@ -45,6 +45,17 @@ def ensure_schema_columns():
                 conn.execute(text("ALTER TABLE groups ADD COLUMN organiser_whatsapp VARCHAR(32)"))
             if "group_category" not in g_cols:
                 conn.execute(text("ALTER TABLE groups ADD COLUMN group_category VARCHAR(32) DEFAULT 'general'"))
+            # Update legacy default Christmas Day date to Christmas Eve (24th Evening)
+            conn.execute(
+                text(
+                    "UPDATE groups SET celebration_date = :new_date "
+                    "WHERE celebration_date = :old_date"
+                ),
+                {
+                    "new_date": "Thursday, 24 December 2026 (Christmas Eve Evening)",
+                    "old_date": "Friday, 25 December 2026",
+                },
+            )
 
 
 def get_db():
